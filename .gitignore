@@ -1,0 +1,8 @@
+node_modules/
+index-original-single-file.html
+split.cjs
+split_audio.cjs
+verify.cjs
+verify-shot.png
+package.json
+package-lock.json
