@@ -1,8 +1,12 @@
 node_modules/
 index-original-single-file.html
+雪光画廊-材质细化版.html
 split.cjs
+split_v2.cjs
 split_audio.cjs
 verify.cjs
+verify_v2.cjs
+_blk*.js
 verify-shot.png
 package.json
 package-lock.json
