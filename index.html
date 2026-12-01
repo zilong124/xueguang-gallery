@@ -4281,7 +4281,11 @@ camera.rotation.order = "YXZ";
 let renderer;
 let has3D = true;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  // 移动端关闭抗锯齿、使用默认功耗策略，避免低端 GPU 显存/带宽不足
+  renderer = new THREE.WebGLRenderer({
+    antialias: !isMobileViewport,
+    powerPreference: isMobileViewport ? "default" : "high-performance"
+  });
 } catch {
   has3D = false;
   renderer = { domElement: document.createElement("canvas"), setSize() {}, setPixelRatio() {} };
@@ -4292,6 +4296,16 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.14;
 document.getElementById("stage").appendChild(renderer.domElement);
+
+// WebGL 上下文丢失（手机显存不足/切换后台）时给出提示，避免浏览器反复重建造成闪烁
+renderer.domElement.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  const status = document.getElementById("renderError");
+  if (status) {
+    status.textContent = "图形资源暂时不足，请关闭其他应用后刷新页面重试。";
+    status.hidden = false;
+  }
+}, false);
 
 const raycastTargets = [];
 const architectureWalls = [];
@@ -4968,7 +4982,19 @@ function addArtwork(work, index, anchor) {
       resolve();
     }
     image.onload = () => {
-      const tex = new THREE.Texture(image);
+      // 移动端把作品图降到 640px 再上传 GPU：100 张原图约 780MB 显存，
+      // 低端手机会因显存不足丢失 WebGL 上下文，表现为页面反复闪烁。
+      let source = image;
+      if (isMobileViewport && (image.naturalWidth > 640 || image.naturalHeight > 640)) {
+        const scale = 640 / Math.max(image.naturalWidth, image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        source = canvas;
+      }
+      const tex = new THREE.Texture(source);
       tex.encoding = THREE.sRGBEncoding;
       tex.needsUpdate = true;
       mount(tex);
