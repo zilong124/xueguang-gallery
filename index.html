@@ -3,11 +3,7 @@
 <!--
 Gallery layout and controls adapted from poguni/class-virtual-gallery.
 Upstream: https://github.com/poguni/class-virtual-gallery/tree/66b75521c3f43ea5d32147314174cf4aeeea2f88
-Snow and forest textures: Poly Haven (CC0). See assets/SOURCES.md.
-Default guide: Snow Child. Alternate guides: Linhai Messenger robot and Athletic_woman.glb.
-Guide animations embedded in the user-provided model: Idle, Walk, Talk with gestures.
-Ara 3D Gen: https://github.com/olatunde85/3d-gen
-CMU Graphics Lab Motion Capture Database: https://mocap.cs.cmu.edu/
+Guide: Snow Child.
 Student artwork from the three local exhibition collections. Narration synthesized in Edge TTS GUI with zh-CN-YunxiaNeural.
 Background music: Days乐团 - Nuit Silencieuse, supplied by the user.
 Three.js r128 license:
@@ -65,6 +61,19 @@ THE SOFTWARE.
   --chrome-bg: #311817f2;
   --chrome-border: #ad7b3d;
 }
+:root[data-gallery-template="classical"] {
+  color-scheme: light;
+  color: #293d4d;
+  background: #718292;
+  --paper: #f3efe5;
+  --muted: #4b5f6f;
+  --accent: #d3b16c;
+  --rule: #bea46c;
+  --surface: #fcf9efb8;
+  --ink: #293d4d;
+  --chrome-bg: #f8f3e5d9;
+  --chrome-border: #ceba8b;
+}
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body { margin: 0; overscroll-behavior: none; }
@@ -81,7 +90,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #toolbar strong { font: 700 1.34rem/1.2 "STSong", "SimSun", serif; letter-spacing: .07em; }
 #roomLabel { color: var(--muted); border-left: 1px solid var(--rule); padding-left: .62rem; font-size: .83rem; }
 nav, .edit-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
-#toolbar nav { background: var(--chrome-bg); border: 1px solid var(--chrome-border); border-radius: 4px; padding: .2rem; }
+#galleryActions { background: var(--chrome-bg); border: 1px solid var(--chrome-border); border-radius: 4px; padding: .2rem; }
+.top-controls { min-width: 0; }
 .guide-selection { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .83rem; white-space: nowrap; }
 .guide-selection select { width: auto; color: #eef5f7; padding: .35rem .5rem; }
 .guide-switch-status:empty { display: none; }
@@ -94,6 +104,8 @@ body:has(#guideCaption:not([hidden])) #hint { visibility: hidden; }
 #guideCaption { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); width: min(43rem, 91vw); background: #172a35ef; border: 1px solid #7491a1; padding: .75rem 1.2rem; text-align: center; border-radius: 4px; pointer-events: none; max-height: 24vh; overflow: hidden; }
 #guideCaption strong { color: var(--accent); }
 #guideCaption p { margin: .25rem 0 0; font-size: 1.04rem; }
+#welcomePlay { margin-top: .5rem; pointer-events: auto; font-size: .85rem; }
+#guideCaption:has(#welcomePlay:not([hidden])) { max-height: 38dvh; overflow: auto; pointer-events: auto; }
 #renderError { position: fixed; top: 8rem; padding: 1rem; }
 #mobileRotateHint { display: none; }
 dialog { width: min(48rem, 94vw); max-height: 90dvh; padding: 1.15rem; color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow: auto; }
@@ -145,7 +157,7 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
   #toolbar .gallery-identity { max-width: 52vw; gap: .35rem; }
   #toolbar strong { font-size: 1.04rem; letter-spacing: .04em; }
   #roomLabel { font-size: .72rem; padding-left: .4rem; }
-  #toolbar nav {
+  #galleryActions {
     position: fixed;
     z-index: 3;
     left: 0;
@@ -162,8 +174,8 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
     background: var(--chrome-bg);
     border: 1px solid var(--chrome-border);
   }
-  #toolbar nav::-webkit-scrollbar { display: none; }
-  #toolbar nav button { flex: 0 0 auto; min-height: 2.15rem; padding: .28rem .42rem; font-size: .72rem; white-space: nowrap; }
+  #galleryActions::-webkit-scrollbar { display: none; }
+  #galleryActions button { flex: 0 0 auto; min-height: 2.15rem; padding: .28rem .42rem; font-size: .72rem; white-space: nowrap; }
   #joystickZone {
     bottom: calc(3.7rem + env(safe-area-inset-bottom));
     left: .55rem;
@@ -213,8 +225,8 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
 
 @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
   #toolbar { padding-top: .35rem; }
-  #toolbar nav { padding-top: .25rem; padding-bottom: .25rem; }
-  #toolbar nav button { min-height: 2.1rem; }
+  #galleryActions { padding-top: .25rem; padding-bottom: .25rem; }
+  #galleryActions button { min-height: 2.1rem; }
   #joystickZone { transform: scale(.8); transform-origin: bottom left; bottom: 3.6rem; }
   #guideCaption { max-height: 28vh; }
 }
@@ -254,6 +266,16 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
 #stageEntrances[hidden] { display: none; }
 #stageEntrances button { white-space: nowrap; }
 :root[data-gallery-template="documentary"] #stageEntrances button { background: #542722; border-color: #ad7b3d; }
+:root[data-gallery-template="classical"] #guideCaption { color: #293d4d; background: #f4f0e8f2; border-color: #c4a869; }
+:root[data-gallery-template="classical"] #guideCaption strong { color: #8c6b2f; }
+:root[data-gallery-template="classical"] dialog { color: #293d4d; background: var(--paper); }
+:root[data-gallery-template="classical"] dialog::backdrop { background: #172a35a8; }
+:root[data-gallery-template="classical"] .art-button { background: #e7e3d8; border-color: var(--accent); }
+:root[data-gallery-template="classical"] .media-controls { background: #e7e2d5; border-color: #c4a869; }
+:root[data-gallery-template="classical"] .media-controls button { color: #304353; background: #f6f2e8; border-color: #bea46c; }
+:root[data-gallery-template="classical"] .media-controls input[type="range"] { accent-color: #b28d4a; }
+:root[data-gallery-template="classical"] .media-controls span { color: #425361; }
+:root[data-gallery-template="classical"] #mobileRotateHint { color: #293d4d; }
 #worksFilter { display: block; padding: .4rem 1rem; }
 #worksFilter[hidden] { display: none; }
 #worksList h3 { grid-column: 1 / -1; margin: .55rem 0 .1rem; }
@@ -262,21 +284,152 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
   #stageEntrances { top: calc(3.5rem + env(safe-area-inset-top)); bottom: auto; }
 }
 
+:root[data-viewer-mode="true"] #architectureView,
+:root[data-viewer-mode="true"] #editOpen { display: none; }
+:root[data-gallery-template="classical"] #architectureView { display: none; }
+:root[data-gallery-template="classical"] .guide-selection { display: none; }
+
+#helpDialog { width: min(37rem, calc(100% - 1rem)); margin: auto; }
+.help-intro { margin: .2rem 0 1rem; }
+.help-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.help-layout section { padding: .7rem .85rem; border: 1px solid var(--rule); border-radius: .6rem; }
+.help-layout h3 { margin: 0 0 .3rem; font-size: .95rem; }
+.help-layout ul { margin: 0; padding-inline-start: 1.1em; }
+.help-layout li + li { margin-top: .35rem; }
+
+:root[data-gallery-template="classical"] #toolbar {
+  --glass-highlight: #fcf7e8;
+  z-index: 5;
+  inset: calc(.55rem + env(safe-area-inset-top)) max(.55rem, env(safe-area-inset-right)) auto max(.55rem, env(safe-area-inset-left));
+  width: fit-content;
+  max-width: min(75rem, calc(100% - 1.1rem));
+  margin-inline: auto;
+  gap: .35rem .85rem;
+  padding: .32rem .62rem;
+  align-items: center;
+  justify-content: center;
+  color: #263e50;
+  background: linear-gradient(150deg, #fffaf0e8, #eaf0efd1);
+  border: 1px solid var(--chrome-border);
+  border-radius: .86rem;
+  box-shadow: 0 4px 16px #1d324625, inset 0 1px #fffdf6;
+  backdrop-filter: blur(12px) saturate(115%);
+  pointer-events: auto;
+}
+:root[data-gallery-template="classical"] #toolbar .gallery-identity { max-width: none; gap: .42rem; }
+:root[data-gallery-template="classical"] #toolbar strong { font-size: 1.08rem; letter-spacing: .035em; }
+:root[data-gallery-template="classical"] #roomLabel { font-size: .72rem; padding-inline-start: .42rem; }
+:root[data-gallery-template="classical"] .top-controls { display: flex; align-items: center; gap: .5rem; }
+:root[data-gallery-template="classical"] #toolbar nav {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .14rem;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  transform: none;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+:root[data-gallery-template="classical"] #toolbar #stageEntrances {
+  padding-inline-end: .5rem;
+  border-inline-end: 1px solid var(--chrome-border);
+  border-radius: 0;
+}
+:root[data-gallery-template="classical"] #toolbar :is(button, select) {
+  min-height: 1.875rem;
+  padding: .22rem .49rem;
+  color: #263e50;
+  font-size: .79rem;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .42rem;
+}
+:root[data-gallery-template="classical"] #toolbar button:hover {
+  background: var(--glass-highlight);
+  border-color: var(--chrome-border);
+}
+:root[data-gallery-template="classical"] #toolbar :is(button, select):focus-visible {
+  outline: 2px solid #5d7285;
+  outline-offset: 1px;
+}
+:root[data-gallery-template="classical"] #toolbar :is(.primary, [aria-pressed="true"]) {
+  background: #eddbaff0;
+  border-color: #c9a763;
+}
+:root[data-gallery-template="classical"] #toolbar select {
+  max-width: 8.6rem;
+  color: #263e50;
+  background: #fffbef94;
+  border-color: var(--chrome-border);
+}
+:root[data-gallery-template="classical"] #helpDialog {
+  background: #fbf6eaf2;
+  backdrop-filter: blur(14px) saturate(110%);
+  border-radius: .9rem;
+  box-shadow: 0 12px 36px #1c2f4533;
+}
+:root[data-gallery-template="classical"] #helpDialog::backdrop { background: #1f344c4f; }
+:root[data-gallery-template="classical"] .help-layout section { background: #ffffff73; }
+
+@media (max-width: 720px), (pointer: coarse) and (max-width: 900px) {
+  :root[data-gallery-template="classical"] #toolbar {
+    gap: .19rem .5rem;
+    padding: .28rem .38rem;
+  }
+  :root[data-gallery-template="classical"] #toolbar :is(button, select) { min-height: 2.125rem; }
+  :root[data-gallery-template="classical"] #joystickZone,
+  :root[data-gallery-template="classical"] #guideCaption,
+  :root[data-gallery-template="classical"] #lookZoneHint { bottom: calc(.65rem + env(safe-area-inset-bottom)); }
+  :root[data-gallery-template="classical"] #joystickZone { width: 72px; height: 72px; }
+  :root[data-gallery-template="classical"] #guideCaption { bottom: calc(5.55rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 620px) {
+  :root[data-gallery-template="classical"] #toolbar { width: auto; justify-content: space-between; }
+  :root[data-gallery-template="classical"] .top-controls {
+    order: 1;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .14rem;
+    border-top: 1px solid #ceba8b80;
+    padding-top: .19rem;
+  }
+  :root[data-gallery-template="classical"] #toolbar :is(button, select) { padding-inline: .32rem; font-size: .75rem; }
+  :root[data-gallery-template="classical"] #toolbar strong { font-size: .93rem; }
+  :root[data-gallery-template="classical"] #toolbar #stageEntrances { padding-inline-end: .24rem; }
+}
+@media (max-width: 430px) {
+  .help-layout { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
   <header id="toolbar">
     <div class="gallery-identity"><strong id="galleryTitle">雪光画廊</strong><span id="roomLabel">序厅</span></div>
-    <nav aria-label="展馆操作">
-      <button id="tourStart" class="primary" disabled>跟随讲解</button>
-      <button id="tourPause" hidden>暂停</button>
-      <button id="tourEnd" hidden>退出导览</button>
-      <button id="architectureView" aria-pressed="false">建筑外观</button>
-      <button id="worksOpen">作品目录</button>
-      <button id="musicToggle" aria-pressed="false" hidden>音乐</button>
-      <button id="editOpen">布展</button>
-    </nav>
-    <label class="guide-selection" for="guideSelect">导览形象
+    <div class="top-controls">
+      <nav id="stageEntrances" aria-label="学段入口" hidden>
+        <button type="button" data-stage="primary" aria-pressed="false">小学</button>
+        <button type="button" data-stage="middle" aria-pressed="false">初中</button>
+        <button type="button" data-stage="high" aria-pressed="false">高中</button>
+      </nav>
+      <nav id="galleryActions" aria-label="展馆操作">
+        <button id="tourStart" class="primary" disabled>导览</button>
+        <button id="tourPause" hidden>暂停</button>
+        <button id="tourEnd" hidden>退出导览</button>
+        <button id="architectureView" aria-pressed="false">建筑外观</button>
+        <button id="worksOpen">作品目录</button>
+        <button id="musicToggle" aria-pressed="false" hidden>音乐</button>
+        <button id="helpOpen" type="button">说明</button>
+        <button id="editOpen">布展</button>
+      </nav>
+    </div>
+    <label class="guide-selection" for="guideSelect"><span>导览形象</span>
       <select id="guideSelect" disabled>
         <option value="snowchild">雪童</option>
         <option value="robot">电小助机器人</option>
@@ -286,16 +439,14 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
     <span id="guideSwitchStatus" class="guide-switch-status" role="status"></span>
   </header>
   <main id="stage" aria-label="3D 展厅"></main>
-  <nav id="stageEntrances" aria-label="学段入口" hidden>
-    <button data-stage="primary">小学展区</button>
-    <button data-stage="middle">初中展区</button>
-    <button data-stage="high">高中展区</button>
-  </nav>
   <p id="hint">W A S D 移动 · 方向键或拖动转向 · 点击作品查看</p>
   <aside id="mobileRotateHint" hidden aria-live="polite">
     <span>横屏观看效果更佳</span>
   </aside>
-  <aside id="guideCaption" hidden><strong id="guideTitle"></strong><p id="guideText"></p></aside>
+  <aside id="guideCaption" hidden>
+    <strong id="guideTitle"></strong><p id="guideText"></p>
+    <button id="welcomePlay" type="button" hidden>播放问候</button>
+  </aside>
   <p id="renderError" hidden role="status">这台设备暂时无法打开 3D 展厅。仍可在作品目录里看图和播放讲解。</p>
   <div id="joystickZone" aria-hidden="true"><div id="joystickThumb"></div></div>
   <span id="lookZoneHint" aria-hidden="true">拖动转向</span>
@@ -307,6 +458,29 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
       <option value="middle">初中</option><option value="high">高中</option>
     </select></label>
     <div id="worksList" class="works-list"></div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head"><h2 id="helpTitle">参观说明</h2><button data-close aria-label="关闭说明">关闭</button></div>
+    <p class="help-intro">点击“导览”跟随讲解员，可随时暂停或退出。退出后可继续控制讲解员，点击展品请它前往讲解。</p>
+    <div class="help-layout">
+      <section>
+        <h3>电脑</h3>
+        <ul>
+          <li>按 W、A、S、D 移动，方向键或拖动鼠标转向。</li>
+          <li>点击展品或打开“作品目录”，查看作品信息和详细讲解。</li>
+          <li>点击“小学”“初中”“高中”可前往对应展区。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>手机和平板</h3>
+        <ul>
+          <li>使用左下方摇杆移动，拖动展厅画面转向。</li>
+          <li>点按展品或打开“作品目录”，查看作品信息和详细讲解。</li>
+          <li>顶部的学段按钮可切换展区。</li>
+        </ul>
+      </section>
+    </div>
   </dialog>
 
   <dialog id="workDialog" aria-labelledby="workTitle">
@@ -340,6 +514,7 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
         <select id="editTemplate">
           <option value="snowlight">雪光画廊</option>
           <option value="documentary">烽火纪实</option>
+          <option value="classical">典雅蓝金</option>
         </select>
       </label>
       <label>编辑作品 <select id="editSelect"></select></label>
@@ -369,10 +544,10 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
     </form>
   </dialog>
 
-  <script id="gallery-data" type="application/json">{"title":"雪光画廊 · 烽火纪实","template":"documentary","layout":"stages","guideKind":"snowchild","backgroundMusic":"audio/background-music.mp3","cues":{"welcome":{"text":"大家好，我是雪童。欢迎来到雪光画廊，参观第一期“智绘雪都，传承冰雪文脉”人工智能设计大赛学生获奖作品。我们先看小学组，再去初中和高中展区。请跟我走吧！","audio":"audio/cue-welcome.mp3"},"primary-18":{"text":"小学组第一段看完啦。请顺着展墙往前走，看看接下来的同学们怎样用冰雪讲述家乡的故事。","audio":"audio/cue-primary-18.mp3"},"primary-35":{"text":"我们走到小学展区的后一半了。前面既有林海里的英雄故事，也有温泉、冻梨和滑雪场。请继续跟我走。","audio":"audio/cue-primary-35.mp3"},"primary-52":{"text":"小学组还剩最后一段。留意接下来出现的剪纸、红飘带和小动物，看看同学们怎样把它们放进冬日场景里。","audio":"audio/cue-primary-52.mp3"},"middle":{"text":"小学组就看到这里。现在请跟我走进初中展区，看看同学们笔下的帽儿山、亚布力和林海雪原。","audio":"audio/cue-middle.mp3"},"high":{"text":"接下来是高中展区。这里有穿花棉袄的滑雪熊猫，也有雪夜里的一盏马灯。我们按顺序看过去。","audio":"audio/cue-high.mp3"},"ending":{"text":"三组作品都看完啦。谢谢你跟着我参观雪光画廊。想听哪一幅的完整创意，可以打开作品详情继续听。我们下次见！","audio":"audio/cue-ending.mp3"}},"welcomeAudio":"audio/welcomeAudio.mp3","welcomeText":"大家好，我是雪童。欢迎来到雪光画廊，参观第一期“智绘雪都，传承冰雪文脉”人工智能设计大赛学生获奖作品。我们先看小学组，再去初中和高中展区。请跟我走吧！","endingAudio":"audio/endingAudio.mp3","endingText":"三组作品都看完啦。谢谢你跟着我参观雪光画廊。想听哪一幅的完整创意，可以打开作品详情继续听。我们下次见！","works":[{"id":"primary-01","stage":"primary","number":1,"title":"木耳之乡 魅力苇河","school":"尚志市苇河镇中心学校","artist":"曹旭","description":"以木耳之乡苇河为题，亚丁宾馆广场前，两孩童捧木耳对称，白雪为体、红黑点缀，刻木耳之乡魅力苇河。","shortText":"尚志市苇河镇中心学校，曹旭同学。作品《木耳之乡 魅力苇河》。画里的两个孩子捧着木耳。白雪、红色和黑色搭在一起，一眼就能认出苇河有名的木耳。","featured":true,"source":"尚志市苇河镇中心学校","image":"assets/work-001.webp","shortAudio":"audio/work-001-shortAudio.mp3","audio":"audio/work-001-audio.mp3","video":"","sample":false},{"id":"primary-02","stage":"primary","number":2,"title":"冰雪少年","school":"尚志市苇河镇中心学校","artist":"葛昕淼","description":"以尚志南站为家乡地标，塑造冰雪少年，展现雪都风采。","shortText":"尚志市苇河镇中心学校，葛昕淼同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-002.webp","shortAudio":"audio/work-002-shortAudio.mp3","audio":"audio/work-002-audio.mp3","video":"","sample":false},{"id":"primary-03","stage":"primary","number":3,"title":"雪韵少年","school":"尚志市苇河镇中心学校","artist":"宋梦娇","description":"亚布力滑雪度假区，少年帅气切弯驰骋，尽显冰雪活力。","shortText":"尚志市苇河镇中心学校，宋梦娇同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-003.webp","shortAudio":"audio/work-003-shortAudio.mp3","audio":"audio/work-003-audio.mp3","video":"","sample":false},{"id":"primary-04","stage":"primary","number":4,"title":"雪韵迎宾","school":"尚志市苇河镇中心学校","artist":"杨洣","description":"圆润可爱雪人，红帽红围巾配雪花，书卷元素融合雪都尚志风情，“尚志欢迎您”传递热情。","shortText":"尚志市苇河镇中心学校，杨洣同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-004.webp","shortAudio":"audio/work-004-shortAudio.mp3","audio":"audio/work-004-audio.mp3","video":"","sample":false},{"id":"primary-05","stage":"primary","number":5,"title":"雪润书香","school":"尚志市实验小学","artist":"刘芸赫","description":"本作品以校园冰雪文化与书香校园建设为核心，将可爱雪人化作小小读书人，一坐一站共赴阅读之趣。两侧雪雕书架镌刻“书香校园、阅伴成长”，搭配本校教学楼作为背景，把冬日冰雪之美与阅读育人理念相融，借洁白雪雕寄托对孩子们在书海中快乐成长的美好期许。","shortText":"尚志市实验小学，刘芸赫同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-005.webp","shortAudio":"audio/work-005-shortAudio.mp3","audio":"audio/work-005-audio.mp3","video":"","sample":false},{"id":"primary-06","stage":"primary","number":6,"title":"冬日广场遇雪宝","school":"尚志市苇河镇中心学校","artist":"马崧昊","description":"赛道一：以尚志人民广场为地标，帽儿山为背景，冰雪卡通形象搭配雪雕，展现尚志冰雪魅力。","shortText":"尚志市苇河镇中心学校，马崧昊同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-006.webp","shortAudio":"audio/work-006-shortAudio.mp3","audio":"audio/work-006-audio.mp3","video":"","sample":false},{"id":"primary-07","stage":"primary","number":7,"title":"长征组歌","school":"尚志市实验小学","artist":"范紫妍","description":"尚志地标：人民广场、抗联纪念碑 创意构思：宏大叙事风格，采用写实大型雪雕群雕，主体为红军长征中翻雪山、过草地的经典场景，中间雕刻出醒目的“90”字样与巨大的红五星。粗犷的雪雕纹理展现历史的沧桑与信仰的力量。","shortText":"尚志市实验小学，范紫妍同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-007.webp","shortAudio":"audio/work-007-shortAudio.mp3","audio":"audio/work-007-audio.mp3","video":"","sample":false},{"id":"primary-08","stage":"primary","number":8,"title":"雪映英雄城","school":"尚志市苇河镇中心学校","artist":"朱欣彤","description":"选取地标：尚志市纪念广场正中的英雄骑马塑像，以及被积雪覆盖的花岗岩基座。 画面构思：前景左侧是圆润可爱的3D雪娃：3D 卡通雪娃，全身由白雪塑成，圆润可爱，头戴正红针织绒帽、帽顶白色绒球，系正红长围巾，橘色小鼻子，黑亮圆眼，粉红脸颊，面带微笑；佩戴简洁滑雪护目镜，双手握滑雪杖，脚下踩着一对迷你滑雪板，身体微微前倾，呈开心滑行姿态；中景英雄骑马塑像立于积雪基座，基座正面不刻姓名，只留石材与雪痕；背景是雾凇雪松、雪顶楼群、深蓝晴空与漫天飘雪。 表现手法：采用3D渲染的雪质材质与柔和次表面散射表现人物，再把雪娃与雪景地标合成同一冷调环境光下，补接触阴影与飘雪，浅景深突出主体，整体达到“雪雕／雪塑”的质感。 色彩：白雪白为底，浅冰蓝作雪影与天空，正红只用于绒帽与围巾，形成“冷底暖点”；塑像保持沉稳的深色，避免过度鲜艳。 规范处理：画面不出现任何文字、水印、商业Logo、校名与姓名；不使用真实历史人物姓名与称谓，塑像仅以地标形象出现，庄重正向，不戏谑、不丑化。","shortText":"尚志市苇河镇中心学校，朱欣彤同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-008.webp","shortAudio":"audio/work-008-shortAudio.mp3","audio":"audio/work-008-audio.mp3","video":"","sample":false},{"id":"primary-09","stage":"primary","number":9,"title":"冰雪少年，勇敢追梦","school":"尚志市一曼小学","artist":"张淏森","description":"以 “冰雪少年，勇敢追梦” 为主题，塑造一名踩滑雪板、张开双臂的童趣少年雪雕，通过迎风滑行、快乐向前的姿态，表现少年儿童朝气蓬勃、自信勇敢、追逐梦想的精神风貌。作品将少年形象、冰雪运动与亚布力滑雪场自然融合，适合景区打卡、冰雪节展示和青少年主题宣传。","shortText":"尚志市一曼小学，张淏森同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-009.webp","shortAudio":"audio/work-009-shortAudio.mp3","audio":"audio/work-009-audio.mp3","video":"","sample":false},{"id":"primary-10","stage":"primary","number":10,"title":"树莓娃娃在尚志很想你","school":"尚志市一曼小学","artist":"房玉宝","description":"尚志家乡特产红树梅，用红树莓做人物，吸引八方来客。既了解了尚志的地域文化，让冰雪带动家乡的发展，让尚志越来越好。","shortText":"尚志市一曼小学，房玉宝同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-010.webp","shortAudio":"audio/work-010-shortAudio.mp3","audio":"audio/work-010-audio.mp3","video":"","sample":false},{"id":"primary-11","stage":"primary","number":11,"title":"魅力亚雪","school":"尚志市一曼小学","artist":"朱世涵","description":"作品以 “少年逐梦、冰雪飞扬” 为主题，塑造一名勇敢滑行的卡通滑雪少年，通过动感的滑雪姿态，表现少年儿童朝气蓬勃、奋勇争先、不畏严寒的精神风貌，同时融合黑龙江冰雪文化与亚布力滑雪场地域特色，打造具有观赏性、互动性和童趣感的雪雕艺术作品。","shortText":"尚志市一曼小学，朱世涵同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-011.webp","shortAudio":"audio/work-011-shortAudio.mp3","audio":"audio/work-011-audio.mp3","video":"","sample":false},{"id":"primary-12","stage":"primary","number":12,"title":"雪都迎客--亚布力欢迎您","school":"尚志市一曼小学","artist":"李政洋","description":"以亚布力西站为背景，虎娃红星象征尚志抗联英雄精神，熊猫娃持杖滑雪展现雪都活力，二者并肩迎客，传递\"英雄之城、雪都尚志\"的热情与冰雪魅力","shortText":"尚志市一曼小学，李政洋同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-012.webp","shortAudio":"audio/work-012-shortAudio.mp3","audio":"audio/work-012-audio.mp3","video":"","sample":false},{"id":"primary-13","stage":"primary","number":13,"title":"雪雕颂志红耀雪都","school":"尚志市一曼小学","artist":"殷焕闯","description":"赛道一：以举国旗的卡通雪雕少年为主体，基座刻“尚志雪都”，背景为尚志市政府建筑。结合红色爱国元素与冰雪雪雕，展现英雄之城尚志的红色底蕴与冰雪魅力。","shortText":"尚志市一曼小学，殷焕闯同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-013.webp","shortAudio":"audio/work-013-shortAudio.mp3","audio":"audio/work-013-audio.mp3","video":"","sample":false},{"id":"primary-14","stage":"primary","number":14,"title":"帽小冰","school":"尚志市东浦小学","artist":"叶桐畅","description":"以尚志帽儿山地标、林海冰雪为灵感，融合尚志红色底蕴。造型简约圆润，适配雪雕雕刻，搭配特色雪帽、冰晶翅膀、红围巾，辨识度高。主打童趣风格，配套 slogan“冰雪帽儿山，童趣雪世界”，可用于雪雕、 AI 命令词（提示词） 以尚志帽儿山为背景，生成冰雪主题卡通形象画面，以突出本地冰雪氛围，童趣感强，有宣传语。","shortText":"尚志市东浦小学，叶桐畅同学。","featured":false,"source":"尚志市东浦小学","image":"assets/work-014.webp","shortAudio":"audio/work-014-shortAudio.mp3","audio":"audio/work-014-audio.mp3","video":"","sample":false},{"id":"primary-15","stage":"primary","number":15,"title":"雪映英雄，童心致敬","school":"东浦小学","artist":"张文萱","description":"依托尚志本地红色地标赵尚志将军塑像进行创作，塑造两个敬礼的可爱雪雕形象。冰雪小雪人代表雪都特色，敬礼动作表达对英雄的崇敬，将冰雪美学与红色精神相融，传递铭记英雄、传承冰雪文脉的美好愿景。","shortText":"东浦小学，张文萱同学。","featured":false,"source":"东浦小学","image":"assets/work-015.webp","shortAudio":"audio/work-015-shortAudio.mp3","audio":"audio/work-015-audio.mp3","video":"","sample":false},{"id":"primary-16","stage":"primary","number":16,"title":"冰雪童趣","school":"尚志市东浦小学","artist":"李沐纯","description":"这张作品以东北雪乡为场景，打造可爱雪雕孩童形象，整体突出蓬松雪粒质感。画面融入红灯笼、木屋、玉米辣椒串等东北民俗元素，营造喜庆温暖的冬日氛围。孩童乘白色雪雕爬犁，搭配浅色帽子、红围巾与树莓印花，细节灵动，既展现冰雪之美，又传递出欢乐治愈的童年味道，助力推广本地三农产业及冰雪文化。","shortText":"尚志市东浦小学，李沐纯同学。","featured":false,"source":"尚志市东浦小学","image":"assets/work-016.webp","shortAudio":"audio/work-016-shortAudio.mp3","audio":"audio/work-016-audio.mp3","video":"","sample":false},{"id":"primary-17","stage":"primary","number":17,"title":"雪映丰碑，驶向新程","school":"尚志市亚布力林区第一小学","artist":"刘添奕","description":"所选地标为尚志抗联纪念碑，将红色传承、冰雪地域特色、时代发展融为一体。","shortText":"尚志市亚布力林区第一小学，刘添奕同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-017.webp","shortAudio":"audio/work-017-shortAudio.mp3","audio":"audio/work-017-audio.mp3","video":"","sample":false},{"id":"primary-18","stage":"primary","number":18,"title":"南站雪宝一家亲","school":"尚志市希望小学","artist":"杨晨曦","description":"以尚志南站为地标，刻画雪宝一家六口在站前欢聚的画面：雪人爸妈围着红围巾、戴棉帽，小雪宝两个坐爬犁、两个举糖葫芦，晶莹冰台衬着蓝天与雪松，寓意冰雪文脉代代相传、家乡日子热气腾腾。","shortText":"尚志市希望小学，杨晨曦同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-018.webp","shortAudio":"audio/work-018-shortAudio.mp3","audio":"audio/work-018-audio.mp3","video":"","sample":false},{"id":"primary-19","stage":"primary","number":19,"title":"一卷雪色忆英雄","school":"尚志市尚义小学","artist":"季嘉林","description":"作品以冰雪长卷为创意载体，将尚志抗联历史、冰雪文旅与高铁时代融合为一段连续的城市记忆。画面从林海雪原中的英雄足迹展开，过渡到亚布力滑雪的动感魅力，最后以高铁列车驶向未来，寓意尚志从红色历史走向冰雪新时代。作品放置于尚志南站站前广场，突出“英雄之城，雪都尚志”的城市名片。","shortText":"尚志市尚义小学，季嘉林同学。作品《一卷雪色忆英雄》。请顺着这幅长卷看。先是林海雪原里的英雄足迹，再是亚布力的滑雪场，最后是一列驶向未来的高铁。","featured":true,"source":"尚志市尚义小学","image":"assets/work-019.webp","shortAudio":"audio/work-019-shortAudio.mp3","audio":"audio/work-019-audio.mp3","video":"","sample":false},{"id":"primary-20","stage":"primary","number":20,"title":"亚雪娃","school":"尚志市尚义小学","artist":"王琳棋","description":"作品以亚布力滑雪场为创作背景，以亚布力冰雪为主题，雪雕造型一对雪娃娃，一个代表滑雪运动，一个手持树莓、黑木耳展现本地物产，搭配东北大花围巾，冰台雪花纹饰，背景滑雪场缆车雪山，融合冰雪风光与地域特色。","shortText":"尚志市尚义小学，王琳棋同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-020.webp","shortAudio":"audio/work-020-shortAudio.mp3","audio":"audio/work-020-audio.mp3","video":"","sample":false},{"id":"primary-21","stage":"primary","number":21,"title":"雪铸初心","school":"尚志市尚志小学","artist":"朱芮含","description":"教师赛道一创作思路： 冬日清晨，我在赵尚志将军雕像广场堆了一个高大的军人雪人。雪人戴着绿色军帽，帽上有一颗红星，围着红围巾，手里还举着一面鲜艳的五星红旗。它站在雪雕基座上，像一名坚定的守护者。雪花轻轻飘落，身后的赵尚志将军骑马纪念碑静静伫立。我想通过这个雪人表达对英雄的敬意，也希望把爱国的种子埋在心里。 学生赛道一创作思路： 我和小伙伴在赵尚志将军雕像广场做了一组雪雕。中间是一位军人大雪人，戴着红星军帽，围着红围巾，神情坚定。旁边是两个学生小雪人，戴着棉帽和围巾，胸前有红领巾，手里抱着书本。我们把雪人排成一行，站在雪基座上，就像英雄精神在一代一代传下去。看着身后的纪念碑，我觉得今天的幸福生活来之不易，我们要好好学习，热爱祖国。","shortText":"尚志市尚志小学，朱芮含同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-021.webp","shortAudio":"audio/work-021-shortAudio.mp3","audio":"audio/work-021-audio.mp3","video":"","sample":false},{"id":"primary-22","stage":"primary","number":22,"title":"小小抗日英雄","school":"尚志市尚志小学","artist":"苏子涵","description":"亚布力滑雪度假区、帽儿山、林海雪原","shortText":"尚志市尚志小学，苏子涵同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-022.webp","shortAudio":"audio/work-022-shortAudio.mp3","audio":"audio/work-022-audio.mp3","video":"","sample":false},{"id":"primary-23","stage":"primary","number":23,"title":"林海雪娃奔新程","school":"尚志市尚志小学","artist":"王若汐","description":"亚布力林海雪道，雪娃娃冲下来，红围巾扬起，红麦穗心随行。","shortText":"尚志市尚志小学，王若汐同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-023.webp","shortAudio":"audio/work-023-shortAudio.mp3","audio":"audio/work-023-audio.mp3","video":"","sample":false},{"id":"primary-24","stage":"primary","number":24,"title":"雪娃迎春","school":"尚志市尚志小学","artist":"赵欣然","description":"作品扎根尚志红色文化与冰雪地域特色，把红色精神、冰雪文旅、少年爱国情怀融合在一起。以可爱雪人形象代表本地少年，传承抗联精神，展现尚志小城冬日浪漫、积极向上的风貌。","shortText":"尚志市尚志小学，赵欣然同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-024.webp","shortAudio":"audio/work-024-shortAudio.mp3","audio":"audio/work-024-audio.mp3","video":"","sample":false},{"id":"primary-25","stage":"primary","number":25,"title":"雪都迎宾","school":"尚志市希望小学","artist":"李想","description":"选取尚志南站，以双雪娃持雪板迎宾，蓝白冰晶展现雪都热情。","shortText":"尚志市希望小学，李想同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-025.webp","shortAudio":"audio/work-025-shortAudio.mp3","audio":"audio/work-025-audio.mp3","video":"","sample":false},{"id":"primary-26","stage":"primary","number":26,"title":"冰雪承魂 红韵薪传","school":"尚志市河东乡中心学校","artist":"袁志博","description":"背景为尚志南站，巨型雪雕展现抗联英雄与红星，雪道蜿蜒。前景雪人手拿雪杖，将高铁地标、红色历史与冰雪活力交融。","shortText":"尚志市河东乡中心学校，袁志博同学。","featured":false,"source":"尚志市河东乡中心学校","image":"assets/work-026.webp","shortAudio":"audio/work-026-shortAudio.mp3","audio":"audio/work-026-audio.mp3","video":"","sample":false},{"id":"primary-27","stage":"primary","number":27,"title":"雪都迎宾・双宝贺冬","school":"尚志市希望小学","artist":"周楚乔","description":"以尚志市政府办公楼为背景，覆雪楼顶与门廊庄重端正，两侧布雪花灯柱、覆雪松树与红灯笼；前景两只卡通雪雕形象一左一右，左者捧雪花、右者提暖灯，居于画面中轴两侧对称呼应。冷调冰雪与红色围巾暖色点级对比，传递“英雄之城、雪都尚志“的冬日温度与迎宾之谊。","shortText":"尚志市希望小学，周楚乔同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-027.webp","shortAudio":"audio/work-027-shortAudio.mp3","audio":"audio/work-027-audio.mp3","video":"","sample":false},{"id":"primary-28","stage":"primary","number":28,"title":"雪原星火","school":"尚志市特殊教育学校","artist":"张世山","description":"选赵尚志纪念馆为地标：雪后馆前，两少年仰望红星，少年捧军号、少女背药箱提灯，雾凇飞雪，精神如星火。","shortText":"尚志市特殊教育学校，张世山同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-028.webp","shortAudio":"audio/work-028-shortAudio.mp3","audio":"audio/work-028-audio.mp3","video":"","sample":false},{"id":"primary-29","stage":"primary","number":29,"title":"雪原鹿语·菇屋藏冬","school":"尚志市希望小学","artist":"徐然菲","description":"以中国雪乡大门为实景背景，设计软萌灵鹿雪雕：小鹿立于蘑菇形雪台，颈间红围巾添暖。底座取雪乡标志性 “蘑菇屋” 意象，上圆下收、雪檐厚实，重心稳、易堆雪雕刻，暗合 “雪乡人家” 的温情意境。","shortText":"尚志市希望小学，徐然菲同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-029.webp","shortAudio":"audio/work-029-shortAudio.mp3","audio":"audio/work-029-audio.mp3","video":"","sample":false},{"id":"primary-30","stage":"primary","number":30,"title":"雪都迎宾","school":"尚志市苇河林区小学","artist":"徐瑾瑜","description":"以尚志南站为背景创作 “雪都迎宾” 立体雪雕。圆滚滚的雪塑使者站在广场中央，层层白雪堆出饱满立体造型，漫天雪花缓缓飘落。用童趣的冰雪形象迎接八方来客，展现英雄之城、雪都尚志纯净热烈的冬日风情。","shortText":"尚志市苇河林区小学，徐瑾瑜同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-030.webp","shortAudio":"audio/work-030-shortAudio.mp3","audio":"audio/work-030-audio.mp3","video":"","sample":false},{"id":"primary-31","stage":"primary","number":31,"title":"雪铸抗联魂","school":"尚志市实验小学","artist":"徐若溪","description":"以尚志抗联纪念碑为背景，融合冰雪地域文化，突出英雄之城的冰雪氛围。雪雕立体简单，易于雕刻，眼神传递强烈的信念，能让人感同身受。","shortText":"尚志市实验小学，徐若溪同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-031.webp","shortAudio":"audio/work-031-shortAudio.mp3","audio":"audio/work-031-audio.mp3","video":"","sample":false},{"id":"primary-32","stage":"primary","number":32,"title":"可爱的树莓娃娃","school":"尚志市黑龙宫学校","artist":"李旭洋","description":"这张图将原本可爱的树莓雪人塑造成亚布力滑雪场里的大型雪雕打卡装置，保留了景区石碑、雪地、建筑和蓝天等真实环境元素，使画面更像游客现场拍摄的冰雪节照片。用尚志特产代表做吉祥物，彰显尚志的热情好客。","shortText":"尚志市黑龙宫学校，李旭洋同学。","featured":false,"source":"尚志市黑龙宫学校","image":"assets/work-032.webp","shortAudio":"audio/work-032-shortAudio.mp3","audio":"audio/work-032-audio.mp3","video":"","sample":false},{"id":"primary-33","stage":"primary","number":33,"title":"雪韵林海·红色传承","school":"尚志市实验小学","artist":"杨孟想","description":"赛道一：以旗帜造型雪雕为主体，雕刻两名抗联战士形象，搭配林海雪原、抗联木屋、青松与红旗，融合尚志红色历史与冰雪风光。雪雕造型稳重，层次清晰，结构合理，具备实地雪雕落地雕刻的可行性。","shortText":"尚志市实验小学，杨孟想同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-033.webp","shortAudio":"audio/work-033-shortAudio.mp3","audio":"audio/work-033-audio.mp3","video":"","sample":false},{"id":"primary-34","stage":"primary","number":34,"title":"林海英风","school":"尚志市一面坡镇中心学校","artist":"吕孟桐","description":"赛道一：地标以尚志市林海雪原和抗联英雄剪影为主体，用圆润敦实雪雕表现英雄队伍，呼应“英雄之城、雪都尚志”。白雪白、浅冰蓝营造雪原氛围，正红旗帜与红星点题红色底蕴，结构厚重便于现场雕刻。","shortText":"尚志市一面坡镇中心学校，吕孟桐同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-034.webp","shortAudio":"audio/work-034-shortAudio.mp3","audio":"audio/work-034-audio.mp3","video":"","sample":false},{"id":"primary-35","stage":"primary","number":35,"title":"薪火少年","school":"尚志市亚布力林区第一小学","artist":"王梓萌","description":"选取珠河抗日游击队纪念碑作为尚志红色地标。白雪青松环绕纪念碑，前景雪雕少年佩戴红领巾，手捧红星，旁有书卷与苍松。画面将红色纪念地标、雪雕形象相融，传承抗联精神，表达少年铭记历史、赓续红色薪火的美好愿景。","shortText":"尚志市亚布力林区第一小学，王梓萌同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-035.webp","shortAudio":"audio/work-035-shortAudio.mp3","audio":"audio/work-035-audio.mp3","video":"","sample":false},{"id":"primary-36","stage":"primary","number":36,"title":"雾起温池 雪落梨香","school":"尚志市亚布力林区第一小学","artist":"王浩轩","description":"以亚布力森林温泉为场景，雪山林海、滑雪缆车勾勒北国冬景，温泉雾气袅袅。卡通萌娃头戴红星棉帽，坐于池沿品尝冻梨，将冰雪、温泉、东北特色美食结合，冷暖光影相融，童趣满满，展现亚布力冬日独特的文旅风情。","shortText":"尚志市亚布力林区第一小学，王浩轩同学。作品《雾起温池 雪落梨香》。你看，画里的小朋友坐在温泉边吃冻梨。雪山、热气和冻梨放在一起，这就是作者眼中的亚布力冬天。","featured":true,"source":"尚志市亚布力林区第一小学","image":"assets/work-036.webp","shortAudio":"audio/work-036-shortAudio.mp3","audio":"audio/work-036-audio.mp3","video":"","sample":false},{"id":"primary-37","stage":"primary","number":37,"title":"雪玫映丰碑","school":"尚志市黑龙宫学校","artist":"王美琪","description":"作品以珠河抗日游击队纪念碑为主体，融合尚志红色抗联文化与冰雪地域文化，搭配雪雕白玫瑰寄托缅怀。雪原青松相伴，冰雪为礼，在北国雪景里致敬抗联英烈，传承红色根脉，抒发热爱家乡、铭记英雄的真挚情怀。","shortText":"尚志市黑龙宫学校，王美琪同学。","featured":false,"source":"尚志市黑龙宫学校","image":"assets/work-037.webp","shortAudio":"audio/work-037-shortAudio.mp3","audio":"audio/work-037-audio.mp3","video":"","sample":false},{"id":"primary-38","stage":"primary","number":38,"title":"雪都小卫士·亚布力奇遇","school":"尚志市特殊教育学校","artist":"王舒涵","description":"画面主体是敦实可爱的卡通雪人，红星帽子、红围巾是红色精神符号；雪人姿态活泼正在雪道滑行。远景完整展现亚布力滑雪度假区群山与建筑，蓝天白雪，雪花缓缓飘落。把尚志冰雪运动旅游风貌和抗联红色文化符号结合，画面童趣，适合学生参赛。","shortText":"尚志市特殊教育学校，王舒涵同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-038.webp","shortAudio":"audio/work-038-shortAudio.mp3","audio":"audio/work-038-audio.mp3","video":"","sample":false},{"id":"primary-39","stage":"primary","number":39,"title":"雪趣尚志，迎客而来","school":"尚志市希望小学","artist":"田子俞","description":"所选尚志地标：尚志南站。 画面构思：尚志南站广场摆放一大一小两只憨态雪人，红绸飘带随风扬起，搭配纯净白雪与晴朗蓝天，活泼灵动，展现雪都热情好客的氛围。","shortText":"尚志市希望小学，田子俞同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-039.webp","shortAudio":"audio/work-039-shortAudio.mp3","audio":"audio/work-039-audio.mp3","video":"","sample":false},{"id":"primary-40","stage":"primary","number":40,"title":"雪砺忠魂 · 尚志雄征","school":"尚志市八一希望学校","artist":"常语琪","description":"选取的尚志地标：尚志转盘道将军骑马铜像。 创意思路：以尚志赵尚志将军铜像为背景，雪雕塑造抗联战士群像，简化轮廓、低机位构图，以冰雪传承红色精神。","shortText":"尚志市八一希望学校，常语琪同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-040.webp","shortAudio":"audio/work-040-shortAudio.mp3","audio":"audio/work-040-audio.mp3","video":"","sample":false},{"id":"primary-41","stage":"primary","number":41,"title":"雪小兵 向光行","school":"尚志市八一希望学校","artist":"刘婧雯","description":"赛道一： 以尚志政府大楼为背景，用雪雕小红军形象呼应尚志红色底蕴。号角象征传承，红旗寄托信仰，冰雪为载体，将红色精神与本地风貌相融，致敬先烈，传递初心薪火。","shortText":"尚志市八一希望学校，刘婧雯同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-041.webp","shortAudio":"audio/work-041-shortAudio.mp3","audio":"audio/work-041-audio.mp3","video":"","sample":false},{"id":"primary-42","stage":"primary","number":42,"title":"雪都尚志·红色追梦","school":"尚志市八一希望学校","artist":"梁坤","description":"皑皑冰雪包裹着赵尚志烈士纪念碑，帽儿山静立在林海雪原之间。冰雪塑造的小红军踏雪向前，战马奔腾、红旗飞扬。借冰雪尚志的独特文脉，致敬抗联英雄，传承红色记忆，展现少年心怀信仰、踏雪追梦的赤诚。","shortText":"尚志市八一希望学校，梁坤同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-042.webp","shortAudio":"audio/work-042-shortAudio.mp3","audio":"audio/work-042-audio.mp3","video":"","sample":false},{"id":"primary-43","stage":"primary","number":43,"title":"雪铸英魂","school":"尚志市八一希望学校","artist":"刘奕晗","description":"本作品以珠河抗日游击队纪念碑为背景，用冰雪塑造抗联战士群像，战士一手持冲锋号、一手握钢枪，在雪原定格冲锋姿态，缅怀珠河抗日先烈，传承不屈的东北抗联精神。","shortText":"尚志市八一希望学校，刘奕晗同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-043.webp","shortAudio":"audio/work-043-shortAudio.mp3","audio":"audio/work-043-audio.mp3","video":"","sample":false},{"id":"primary-44","stage":"primary","number":44,"title":"回望·今朝","school":"尚志市苇河林区小学","artist":"翟浩宇","description":"所选地标：尚志抗联纪念碑 创意思路：以英雄纪念塔为背景，抗联女战士怀抱幼儿眺望远方现代城市高楼与高铁剪影，寓意英雄之城今昔对比、美好生活来之不易，传承红色基因。","shortText":"尚志市苇河林区小学，翟浩宇同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-044.webp","shortAudio":"audio/work-044-shortAudio.mp3","audio":"audio/work-044-audio.mp3","video":"","sample":false},{"id":"primary-45","stage":"primary","number":45,"title":"雪都尚志.英雄驰雪","school":"实验小学","artist":"苏金颖","description":"本作品为落地式广场雪雕设计，以赵尚志骑马冲锋形象为核心,雪雕搭配冰晶立柱，底座镌刻“雪都尚志”，雕塑位于尚志转盘道，军帽上红星醒目，将英雄红色文脉与尚志冰雪城市特色相融，用雪雕艺术英雄，展现雪都尚志独有的红色冰雪家乡文化，以AI创意赋能传统雪雕技艺。","shortText":"实验小学，苏金颖同学。","featured":false,"source":"实验小学","image":"assets/work-045.webp","shortAudio":"audio/work-045-shortAudio.mp3","audio":"audio/work-045-audio.mp3","video":"","sample":false},{"id":"primary-46","stage":"primary","number":46,"title":"雪浪之巅·亚布力飞熊","school":"尚志市特殊教育学校","artist":"董恩成","description":"以亚布力企业家博物馆为背景，设计白熊滑雪落地雪雕。白熊戴蓝镜、系红巾，滑雪板与螺旋波浪雪座无缝融合，圆润敦实极具落地可行性。傍晚蓝调，博物馆暖光与白雪雕交相辉映，展现冰雪激情与建筑之美。","shortText":"尚志市特殊教育学校，董恩成同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-046.webp","shortAudio":"audio/work-046-shortAudio.mp3","audio":"audio/work-046-audio.mp3","video":"","sample":false},{"id":"primary-47","stage":"primary","number":47,"title":"雪塑志魂","school":"尚志市八一希望学校","artist":"杨翔","description":"赛道一：以尚志南站站前雪雕为地标，冰雪雕琢人物形象，雪塑寄志。融合松林、木屋、滑雪元素，借北国白雪承载红色记忆，展现尚志冰雪风光，传承先辈精神与家乡冰雪文脉。","shortText":"尚志市八一希望学校，杨翔同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-047.webp","shortAudio":"audio/work-047-shortAudio.mp3","audio":"audio/work-047-audio.mp3","video":"","sample":false},{"id":"primary-48","stage":"primary","number":48,"title":"冰雪映童心 少年爱家乡","school":"尚志市苇河林区小学","artist":"赵翎宇","description":"红领巾少年、纪念馆、书本、标语，融红色传承、童趣及尚志地域文化，表达少年传承抗联精神、热爱家乡主题。","shortText":"尚志市苇河林区小学，赵翎宇同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-048.webp","shortAudio":"audio/work-048-shortAudio.mp3","audio":"audio/work-048-audio.mp3","video":"","sample":false},{"id":"primary-49","stage":"primary","number":49,"title":"雪都少年：传承红色文脉","school":"尚志市特殊教育学校","artist":"邢一航","description":"头戴红星绒帽、围着红围巾的冰雪少年，手捧雪花站在尚志抗联纪念碑前，背景融尚志地域内各地标站，白蓝配正红，温暖、明亮、可爱、励志，展现红色文化与冰雪运动的传承。","shortText":"尚志市特殊教育学校，邢一航同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-049.webp","shortAudio":"audio/work-049-shortAudio.mp3","audio":"audio/work-049-audio.mp3","video":"","sample":false},{"id":"primary-50","stage":"primary","number":50,"title":"雪铸丰碑 少年致敬","school":"尚志市亚布力林区第一小学","artist":"邸禹哲","description":"选取尚志地标尚志抗联纪念碑，塑造身着抗联棉衣、头戴红星帽的少年形象。少年立于画面右侧，抬手敬礼仰望纪念碑，林海雪原、雾凇雪松烘托冬日氛围，以少年致敬英雄，传承抗联红色精神。","shortText":"尚志市亚布力林区第一小学，邸禹哲同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-050.webp","shortAudio":"audio/work-050-shortAudio.mp3","audio":"audio/work-050-audio.mp3","video":"","sample":false},{"id":"primary-51","stage":"primary","number":51,"title":"尚小牛","school":"尚志市老街基学校","artist":"孙晓雪","description":"吉祥物名称：尚小牛。 寓意：“尚”代表尚志市，寓意崇尚英雄、崇尚拼搏；“小牛”取自尚志“中国寒牛之乡”特色，象征勤劳勇敢、积极向上，代表朝气蓬勃的尚志少年形象。色彩以冰雪白、晴空蓝为主，搭配中国红，干净明快、富有活力。 文化内涵：形象为身着冰雪运动装备、佩戴红领巾与红军帽的可爱小牛，手持红旗，融入地域标识，融合尚志红色抗联文化、冰雪文化与寒牛特色产业文化，传承红色基因，弘扬抗联精神，展现尚志少年不畏困难、勇敢拼搏的精神风貌。","shortText":"尚志市老街基学校，孙晓雪同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-051.webp","shortAudio":"audio/work-051-shortAudio.mp3","audio":"audio/work-051-audio.mp3","video":"","sample":false},{"id":"primary-52","stage":"primary","number":52,"title":"雪铸尚志丰碑","school":"尚志市八一希望学校","artist":"姜芃泽","description":"选取尚志地标——转盘道赵尚志将军雕塑。以雕塑为背景，前方打造雪雕浮雕，刻画抗联战士身着厚棉衣，在雪原冲锋、卧射、指挥的战斗姿态，冰雪为主色调。雪雕镌刻 “英雄之城 雪都尚志”，再现林海雪原抗联斗争场景，传承赵尚志将军的英雄精神。","shortText":"尚志市八一希望学校，姜芃泽同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-052.webp","shortAudio":"audio/work-052-shortAudio.mp3","audio":"audio/work-052-audio.mp3","video":"","sample":false},{"id":"primary-53","stage":"primary","number":53,"title":"红飘纸上，雪满青山","school":"尚志市老街基学校","artist":"宋梓琪","description":"所选地标：尚志抗联纪念碑、赵尚志纪念馆、帽儿山、林海雪原。用非遗剪纸艺术形式，将红色文化与冰雪文化融合，三色剪纸层次，突出尚志红色基因与民俗审美。冰雪是尚志的底色，红色是精神内核，少年象征传承，在纸艺层次间，诉说英雄之城的故事。","shortText":"尚志市老街基学校，宋梓琪同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-053.webp","shortAudio":"audio/work-053-shortAudio.mp3","audio":"audio/work-053-audio.mp3","video":"","sample":false},{"id":"primary-54","stage":"primary","number":54,"title":"剪纸里的红色雪都","school":"尚志市老街基学校","artist":"张天一","description":"将传统剪纸艺术与冰雪主题结合，用红飘带象征红色血脉，白鸽代表和平，雪原青松烘托肃穆氛围，以少年形象传递少年传承抗联精神、热爱家乡的心意。","shortText":"尚志市老街基学校，张天一同学。作品《剪纸里的红色雪都》。作者把剪纸和冰雪放在同一幅作品里。红飘带和白鸽是两个醒目的细节，一边纪念英雄，一边寄托对和平的愿望。","featured":true,"source":"尚志市老街基学校","image":"assets/work-054.webp","shortAudio":"audio/work-054-shortAudio.mp3","audio":"audio/work-054-audio.mp3","video":"","sample":false},{"id":"primary-55","stage":"primary","number":55,"title":"雪原红梅·抗联女战士","school":"尚志市实验小学","artist":"公诚","description":"尚志是英雄之城。我把雪雕像立在抗联纪念碑前：女战士棉帽上红星闪亮，红围巾像雪原上绽放的红梅，象征先辈坚贞不屈的精神。她守望林海雪原，也守着我们今天的幸福生活。","shortText":"尚志市实验小学，公诚同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-055.webp","shortAudio":"audio/work-055-shortAudio.mp3","audio":"audio/work-055-audio.mp3","video":"","sample":false},{"id":"primary-56","stage":"primary","number":56,"title":"雪都迎宾·相约尚志","school":"尚志市实验小学","artist":"姜洺涵","description":"作品以尚志南站为背景，设计大小错落的三位萌娃雪雕形象，人物保留东北花棉袄民俗特色，中间设置放大加高的 “雪都尚志” 立体雪雕大字。用冰雪雪雕形式，展现尚志林海雪原风貌，热情迎接八方游客。","shortText":"尚志市实验小学，姜洺涵同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-056.webp","shortAudio":"audio/work-056-shortAudio.mp3","audio":"audio/work-056-audio.mp3","video":"","sample":false},{"id":"primary-57","stage":"primary","number":57,"title":"石榴籽少年","school":"尚志市实验小学","artist":"程弘泽","description":"本作品以尚志冰雪地域文化为底色，以雪雕孩童为主形象，手捧红星，基座搭配开口露籽的雪雕石榴，寓意各民族如同石榴籽紧紧相依。塑造“石榴籽少年”形象，展现尚志各族少年同心聚力、热爱家乡、向阳成长的精神风貌。","shortText":"尚志市实验小学，程弘泽同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-057.webp","shortAudio":"audio/work-057-shortAudio.mp3","audio":"audio/work-057-audio.mp3","video":"","sample":false},{"id":"primary-58","stage":"primary","number":58,"title":"冰雪校园·逐梦少年","school":"尚志市实验小学","artist":"季若瑶","description":"以尚志市实验小学教学楼为背景，两座精致雪娃相伴而立，底座厚实稳重。女孩持雪花、男孩捧书本，点缀少量亮色，寓意学子在冰雪校园里向阳成长，感受冰雪乐趣，怀揣求知梦想。","shortText":"尚志市实验小学，季若瑶同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-058.webp","shortAudio":"audio/work-058-shortAudio.mp3","audio":"audio/work-058-audio.mp3","video":"","sample":false},{"id":"primary-59","stage":"primary","number":59,"title":"雪宝携手·情满希望","school":"尚志市希望小学","artist":"李宗浩","description":"以尚志市希望小学为背景，一蓝一红两个雪雕娃娃手拉手。蓝帽雪宝背着书包，红帽雪宝坐于雪橇上。红蓝配色，冰雪相伴，寓意同学们团结友爱、携手成长，展现雪都尚志校园冬日风貌，传递向阳向上的少年气息。","shortText":"尚志市希望小学，李宗浩同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-059.webp","shortAudio":"audio/work-059-shortAudio.mp3","audio":"audio/work-059-audio.mp3","video":"","sample":false},{"id":"primary-60","stage":"primary","number":60,"title":"雪都欢迎您","school":"尚志市希望小学","artist":"郑语","description":"以Q版雪人为主体，戴帽围巾、脚踏雪板，立于刻“雪都欢迎您”的雪座，背景取尚志南站，把“雪都”门户化为亲和迎宾形象。造型团块饱满、结构简单，便于雪坯雕刻落地；蓝白晴天色明亮通透，适合站前广场展示。","shortText":"尚志市希望小学，郑语同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-060.webp","shortAudio":"audio/work-060-shortAudio.mp3","audio":"audio/work-060-audio.mp3","video":"","sample":false},{"id":"primary-61","stage":"primary","number":61,"title":"林海雪原・雪雕松鹿","school":"尚志市亚布力林区第二小学","artist":"陈珺睿","description":"林海雪原・雪雕松鹿---创作灵感来自尚志林海雪原的冬日景色。主体雪塑小鹿造型饱满厚重，规避细长脆弱结构，满足雪雕现场制作的要求。 场景搭配成片覆雪松林，缓缓飘落的雪花营造辽阔静谧的雪原氛围。选用治愈绘本插画风格，色调干净素雅，以白雪白、浅冰蓝奠定冰雪基调，鹿角旁的红色丝带作为视觉亮点，配色简约克制。 希望用温柔治愈的画面，展现尚志林海雪原独有的冰雪风貌，传承家乡冰雪文脉，感受雪都大自然宁静纯粹的美。","shortText":"尚志市亚布力林区第二小学，陈珺睿同学。","featured":false,"source":"尚志市亚布力林区第二小学","image":"assets/work-061.webp","shortAudio":"audio/work-061-shortAudio.mp3","audio":"audio/work-061-audio.mp3","video":"","sample":false},{"id":"primary-62","stage":"primary","number":62,"title":"帽儿山雪趣","school":"尚志市希望小学","artist":"陈芊诺","description":"所选尚志地标：帽儿山林海雪原。画面为东北小村庄屋檐挂冰凌，穿红棉袄的娃娃在雪松雾凇前堆雪人，温馨可爱，展现帽儿山冬日童话般的家乡景致。","shortText":"尚志市希望小学，陈芊诺同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-062.webp","shortAudio":"audio/work-062-shortAudio.mp3","audio":"audio/work-062-audio.mp3","video":"","sample":false},{"id":"primary-63","stage":"primary","number":63,"title":"雪冠飞滑","school":"尚志市一面坡镇中心学校","artist":"张倚梦","description":"依托本地帽儿山滑雪资源，以滑雪运动为核心，传递勇敢、活力、热爱冰雪的精神，契合冰雪文化、校园冰雪活动主题。","shortText":"尚志市一面坡镇中心学校，张倚梦同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-063.webp","shortAudio":"audio/work-063-shortAudio.mp3","audio":"audio/work-063-audio.mp3","video":"","sample":false},{"id":"primary-64","stage":"primary","number":64,"title":"雪韵英雄汇","school":"尚志市一面坡镇中心学校","artist":"窦靖涵","description":"赛道一：地标为尚志市亚布力滑雪度假区，打造圆润敦实的卡通雪雕主形象，呼应“英雄之城、雪都尚志”。雪雕采用白雪白、浅冰蓝主色，以红星、红围巾点缀红色底蕴，整体结构粗壮稳定，减少细长易断裂构件，便于现场雕刻落地。","shortText":"尚志市一面坡镇中心学校，窦靖涵同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-064.webp","shortAudio":"audio/work-064-shortAudio.mp3","audio":"audio/work-064-audio.mp3","video":"","sample":false},{"id":"primary-65","stage":"primary","number":65,"title":"智慧雪都 传承冰雪文脉","school":"尚志市苇河林区小学","artist":"韩欣月","description":"结合尚志红色冰雪特色，以持雪板、捧雪花的萌趣雪人为主形象，融合尚志红军纪念碑与林海雪原雪景，呼应“智绘雪都·传承冰雪文脉”主题，兼顾童真趣味与家乡红色冰雪底蕴。","shortText":"尚志市苇河林区小学，韩欣月同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-065.webp","shortAudio":"audio/work-065-shortAudio.mp3","audio":"audio/work-065-audio.mp3","video":"","sample":false},{"id":"primary-66","stage":"primary","number":66,"title":"雪都飞驰","school":"尚志市尚义小学","artist":"马文萱","description":"以亚布力滑雪度假区雪道为背景：冰雪卡通少年踩红色单板俯身飞驰，板尾扬起雪雾，红色吊厢缆车沿索道上行，远处锅盔山、山脚木屋与雾凇林；动感画面展现雪都尚志的冰雪活力，白雪白、浅冰蓝主色，点缀正红。","shortText":"尚志市尚义小学，马文萱同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-066.webp","shortAudio":"audio/work-066-shortAudio.mp3","audio":"audio/work-066-audio.mp3","video":"","sample":false},{"id":"primary-67","stage":"primary","number":67,"title":"赵尚志雕像·英雄城的冬日","school":"黑龙江省尚志市尚义小学","artist":"刘乐扬","description":"作品兼顾对英雄的敬意与尚志冬日独有的浪漫。场景是赵尚志将军骑马雕像，坐落于尚志市转盘道中心位置。背景是尚志城区楼房，路灯与落雪的松树。前景三座雪人雪雕，错落排布。英雄雕像伫立在风雪中，憨态雪人相伴身前。象征英雄之城代代延续寒冷冬日里，有烟火暖意，有少年童心，也永远不忘英雄。","shortText":"黑龙江省尚志市尚义小学，刘乐扬同学。","featured":false,"source":"黑龙江省尚志市尚义小学","image":"assets/work-067.webp","shortAudio":"audio/work-067-shortAudio.mp3","audio":"audio/work-067-audio.mp3","video":"","sample":false},{"id":"primary-68","stage":"primary","number":68,"title":"雪都少年","school":"尚志市尚义小学","artist":"孟繁竣","description":"地标选尚志抗联纪念碑。卡通少年戴红星绒帽、红围巾，在雪地里仰望碑身，脚下是雪、身后是雪松。让“仰望”变成孩子看得懂的动作，红色记忆与冰雪家乡在同一画面里相遇，亲切而不失庄重。","shortText":"尚志市尚义小学，孟繁竣同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-068.webp","shortAudio":"audio/work-068-shortAudio.mp3","audio":"audio/work-068-audio.mp3","video":"","sample":false},{"id":"middle-01","stage":"middle","number":1,"title":"帽儿雪童・情耀雪都尚志","school":"尚志市逸夫学校","artist":"刘炳昊","description":"地标：帽儿山、林海雪原。以两地为背景，塑造两个带雪塑切削纹理的可爱雪雕孩童，搭配 “雪都尚志” 标识，展现尚志冰雪风光，抒发对家乡冬日的喜爱。","shortText":"尚志市逸夫学校，刘炳昊同学。作品《帽儿雪童・情耀雪都尚志》。请留意两个雪童身上的切削纹理。它们站在帽儿山和林海雪原前，把熟悉的家乡风景和雪雕放在了一起。","featured":true,"source":"尚志市逸夫学校","image":"assets/work-069.webp","shortAudio":"audio/work-069-shortAudio.mp3","audio":"audio/work-069-audio.mp3","video":"","sample":false},{"id":"middle-02","stage":"middle","number":2,"title":"雪塑英魂，林海薪火","school":"石头河子学校","artist":"白玉萱","description":"作品以尚志红色文化与冰雪文旅为核心，塑造敦实可爱、便于实地制作的抗联小战士雪雕。将红色精神、林海雪原风光与东北冰雪民俗融合，氛围庄重温暖，以少年形象寓意抗联薪火代代相传，打造雪都尚志特色红色冰雪视觉。","shortText":"石头河子学校，白玉萱同学。","featured":false,"source":"石头河子学校","image":"assets/work-070.webp","shortAudio":"audio/work-070-shortAudio.mp3","audio":"audio/work-070-audio.mp3","video":"","sample":false},{"id":"middle-03","stage":"middle","number":3,"title":"雪原小哨兵","school":"尚志市逸夫学校","artist":"李艾琳","description":"以雪雕形式塑造头戴棉帽、肩扛步枪的小抗联战士形象，伫立城市广场，传承红色基因，致敬抗联英雄精神。","shortText":"尚志市逸夫学校，李艾琳同学。","featured":false,"source":"尚志市逸夫学校","image":"assets/work-071.webp","shortAudio":"audio/work-071-shortAudio.mp3","audio":"audio/work-071-audio.mp3","video":"","sample":false},{"id":"middle-04","stage":"middle","number":4,"title":"寒莓寄志","school":"尚志市苇河镇中学","artist":"崔傲涵","description":"本作品以亚布力西站为背景，塑造一对迎宾雪人。融入红树莓、蓝莓、黑木耳等尚志本土物产，以滑雪板、雪花呼应雪都与亚布力滑雪产业；红围巾承载红色精神传承。造型圆润敦实，展现英雄之城、冰雪尚志热情迎客的风貌。","shortText":"尚志市苇河镇中学，崔傲涵同学。","featured":false,"source":"尚志市苇河镇中学","image":"assets/work-072.webp","shortAudio":"audio/work-072-shortAudio.mp3","audio":"audio/work-072-audio.mp3","video":"","sample":false},{"id":"middle-05","stage":"middle","number":5,"title":"雪都红韵·致敬英魂","school":"尚志市田家炳中学","artist":"都欣宜","description":"作品以尚志红色抗联文化与林海雪原为背景，塑造一位头戴红星棉帽、系着红围巾的Q版雪雕少年，在纪念碑前庄严敬礼。用圆润可爱的雪雕语言承载红色记忆，让英雄精神在冰雪中温暖传递，展现雪都尚志的红色底蕴与冬日魅力。","shortText":"尚志市田家炳中学，都欣宜同学。","featured":false,"source":"尚志市田家炳中学","image":"assets/work-073.webp","shortAudio":"audio/work-073-shortAudio.mp3","audio":"audio/work-073-audio.mp3","video":"","sample":false},{"id":"middle-06","stage":"middle","number":6,"title":"雪都小兵 尚志红韵","school":"尚志市老街基学校","artist":"郑涛","description":"作品以尚志冰雪文化和红色抗联文化为核心，设计了一个可爱的“雪都小兵”形象：雪人头戴带红色五角星的棉帽，身穿抗联风格冬装，挥手致意，既体现尚志作为冰雪城市的地域特色，也传承赵尚志等革命先辈的红色精神。作品整体造型温暖、亲切、有家乡辨识度，适合作为尚志冰雪文化主题形象。","shortText":"尚志市老街基学校，郑涛同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-074.webp","shortAudio":"audio/work-074-shortAudio.mp3","audio":"audio/work-074-audio.mp3","video":"","sample":false},{"id":"middle-07","stage":"middle","number":7,"title":"雪娃迎客·亚布力西站","school":"尚志市老街基学校","artist":"郭明睿","description":"我选的地标是亚布力西站。画面里两个雪娃并肩滑雪：戴虎头帽的虎娃有东北虎的劲头，代表英雄之城；熊猫娃穿竹叶雪服，看着喜庆。底座刻着\"中国亚布力\"，背景是高铁站。雪白配天蓝，干净亮眼，想表现亚布力冰雪好玩、热情好客","shortText":"尚志市老街基学校，郭明睿同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-075.webp","shortAudio":"audio/work-075-shortAudio.mp3","audio":"audio/work-075-audio.mp3","video":"","sample":false},{"id":"middle-08","stage":"middle","number":8,"title":"抗联小英雄","school":"尚志市乌吉密学校","artist":"柳松","description":"取自尚志、抗联，用可爱卡通的方式传承东北抗联精神，降低红色题材的厚重感，老少皆宜，适合亲子打卡。大头 Q 版比例，圆润雪质造型，保留雪雕原生颗粒质感；头戴带红五星的抗联棉帽，红围巾呼应红色血脉，双手持小红旗，表情温和治愈。四分之三侧视角，造型饱满，肚子轮廓简洁流畅，没有复杂细碎结构，方便雪雕师傅堆雪雕刻，落地施工难度低。背景融入尚志地标剪影 —— 珠河抗日游击队纪念碑、尚志碑林、飞马雕塑、暴风骤雨纪念馆，把尚志本地红色地标全部收纳，强化城市专属感。底座内嵌暖光，傍晚氛围感强，适合冰雪夜景拍摄。","shortText":"尚志市乌吉密学校，柳松同学。","featured":false,"source":"尚志市乌吉密学校","image":"assets/work-076.webp","shortAudio":"audio/work-076-shortAudio.mp3","audio":"audio/work-076-audio.mp3","video":"","sample":false},{"id":"middle-09","stage":"middle","number":9,"title":"林海雪都","school":"石头河子学校","artist":"郭霈霖","description":"石头河子学校 郭霈霖《林海雪都》：选取林海雪原为地标，三名戴红星棉帽、系红领巾的小红军雪雕占主位，冰晶火炬柱、蒸汽火车与滑雪少年作远景，寄意英雄之城今日安宁；主色雪白冰蓝，命令词见下栏。","shortText":"石头河子学校，郭霈霖同学。","featured":false,"source":"石头河子学校","image":"assets/work-077.webp","shortAudio":"audio/work-077-shortAudio.mp3","audio":"audio/work-077-audio.mp3","video":"","sample":false},{"id":"middle-10","stage":"middle","number":10,"title":"雪塑尚志·林海雪原情","school":"尚志市希望中学","artist":"孙子涵","description":"尚志林海雪原背景。雪雕展现抗联战士与女青年，冰拱门挂滑雪板，融合红色抗联与冰雪运动。","shortText":"尚志市希望中学，孙子涵同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-078.webp","shortAudio":"audio/work-078-shortAudio.mp3","audio":"audio/work-078-audio.mp3","video":"","sample":false},{"id":"middle-11","stage":"middle","number":11,"title":"冰雪少年——逐雪","school":"尚志市希望中学","artist":"赵俊雅","description":"地标：亚布力滑雪旅游度假区，滑雪雪雕萌趣灵动，展现尚志冰雪魅力。","shortText":"尚志市希望中学，赵俊雅同学。作品《冰雪少年——逐雪》。这位冰雪少年在亚布力雪道上滑行。作者把雪雕做成滑雪中的姿势，让静止的作品有了动感。","featured":true,"source":"尚志市希望中学","image":"assets/work-079.webp","shortAudio":"audio/work-079-shortAudio.mp3","audio":"audio/work-079-audio.mp3","video":"","sample":false},{"id":"middle-12","stage":"middle","number":12,"title":"庆祝中国共产党成立 105 周年雪塑设计","school":"尚志市希望中学","artist":"杨起航","description":"赛道一：该作品选择的尚志地标建筑为尚志南站。今年是中国共产党成立 105 周年，画面右侧的五角星代表中国共产党，梅花表示我党在近代中国的“严寒 ”之中，仍凌寒盛开，冲破黑暗，无畏绽放。左侧是两名带着红领巾的少先队员，向党敬","shortText":"尚志市希望中学，杨起航同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-080.webp","shortAudio":"audio/work-080-shortAudio.mp3","audio":"audio/work-080-audio.mp3","video":"","sample":false},{"id":"middle-13","stage":"middle","number":13,"title":"庆祝长征胜利 90 周年雪塑设计","school":"尚志市希望中学","artist":"张春泽","description":"赛道一：本作品以 “长征胜利 90 周年 ” 为主题，融合雪山、红旗、人物群雕与纪念文字，展现红军不畏艰难、团结奋进的精神。雪面洁白庄重，红旗昂扬醒目，人物群雕坚毅有力，结合尚志南站城市地标，让红色历史与冰雪艺术自然融合，形成具有纪念意义和地域特色的冬日红色文化景观。","shortText":"尚志市希望中学，张春泽同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-081.webp","shortAudio":"audio/work-081-shortAudio.mp3","audio":"audio/work-081-audio.mp3","video":"","sample":false},{"id":"middle-14","stage":"middle","number":14,"title":"单板雪娃","school":"尚志市石头河子学校","artist":"李浩宇","description":"本作品以亚布力滑雪度假区为创作载体，塑造一名单板滑雪雪人形象，身后搭配一体雪雕靠背。融入红星绒帽、红围巾、滑雪镜等冰雪运动元素，结合雪道、缆车山林背景，将林海雪原风光与滑雪运动相融，展现亚布力滑雪度假区冰雪文旅特色，传递活力热情的迎宾氛围。","shortText":"尚志市石头河子学校，李浩宇同学。","featured":false,"source":"尚志市石头河子学校","image":"assets/work-082.webp","shortAudio":"audio/work-082-shortAudio.mp3","audio":"audio/work-082-audio.mp3","video":"","sample":false},{"id":"middle-15","stage":"middle","number":15,"title":"喜迎八方来客","school":"尚志市朝鲜族中学","artist":"李玹知","description":"尚志南站：这张作品紧扣尚志城市名片，融合红色底蕴、林海雪原、东北林区鹿文化、高铁门户形象，雪雕小鹿，鹿是张广才岭林区原生动物，代表尚志林海雪原生态；小鹿抬手挥手，热情迎客，寓意尚志欢迎八方来客","shortText":"尚志市朝鲜族中学，李玹知同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-083.webp","shortAudio":"audio/work-083-shortAudio.mp3","audio":"audio/work-083-audio.mp3","video":"","sample":false},{"id":"middle-16","stage":"middle","number":16,"title":"雪都迎宾员•志宝","school":"帽儿山中学","artist":"刘子达","description":"赛道一：形象定位：尚志南站是中式风格、庄重肃穆的英雄城市门户。这一款把卡通形象设定为戴着列车员帽的雪人迎宾员，突出“到达尚志的第一眼温暖”。","shortText":"帽儿山中学，刘子达同学。","featured":false,"source":"帽儿山中学","image":"assets/work-084.webp","shortAudio":"audio/work-084-shortAudio.mp3","audio":"audio/work-084-audio.mp3","video":"","sample":false},{"id":"middle-17","stage":"middle","number":17,"title":"雪上飞驰","school":"尚志市石头河子学校","artist":"齐文萱","description":"作品以亚布力滑雪度假区为依托，塑造雪人驾乘雪地摩托的雪雕形象，雪人佩戴红星绒帽、红围巾，动感十足，背景配有雪道、缆车与木屋，将林区风光、冰雪运动融为一体，展现雪原驰骋的活力，彰显亚布力冰雪魅力。","shortText":"尚志市石头河子学校，齐文萱同学。","featured":false,"source":"尚志市石头河子学校","image":"assets/work-085.webp","shortAudio":"audio/work-085-shortAudio.mp3","audio":"audio/work-085-audio.mp3","video":"","sample":false},{"id":"middle-18","stage":"middle","number":18,"title":"雪伴少年，“鹿”遇尚志","school":"尚志市逸夫中学","artist":"曹齐蕊","description":"选取尚志林海雪原为地标，画面塑造头戴红星棉帽的少年与小鹿相伴的雪雕。红星致敬红色英雄文化，小鹿代表林海生机，冰雪雪雕融合北国风光，展现雪都尚志的红色底蕴与冰雪魅力。","shortText":"尚志市逸夫中学，曹齐蕊同学。作品《雪伴少年，“鹿”遇尚志》。戴红星棉帽的少年和一只小鹿站在一起。红星让人想起英雄，小鹿让这片雪原有了生气。","featured":true,"source":"尚志市逸夫中学","image":"assets/work-086.webp","shortAudio":"audio/work-086-shortAudio.mp3","audio":"audio/work-086-audio.mp3","video":"","sample":false},{"id":"middle-19","stage":"middle","number":19,"title":"雪都虎娃·林海迎春","school":"尚志市田家炳中学","artist":"宋淏钰","description":"以林海雪原东北虎为原型，圆头短肢、坐姿一体成型，敦实憨笑，取虎虎生威又喜庆之意。分层堆雪，基座、身躯、头部逐层收分，无悬空细杆与薄片，便于夯实雕刻；红围巾、红星、灯笼点到即止，白雪白为主，正红提气。","shortText":"尚志市田家炳中学，宋淏钰同学。","featured":false,"source":"尚志市田家炳中学","image":"assets/work-087.webp","shortAudio":"audio/work-087-shortAudio.mp3","audio":"audio/work-087-audio.mp3","video":"","sample":false},{"id":"middle-20","stage":"middle","number":20,"title":"雪韵亚布力，萌熊迎宾客","school":"尚志市朝鲜族中学","artist":"赵乙童","description":"以亚布力滑雪场为背景，熊猫雪雕托举冰花，底座刻 “冰雪亚布力”，尽显尚志冰雪风情。","shortText":"尚志市朝鲜族中学，赵乙童同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-088.webp","shortAudio":"audio/work-088-shortAudio.mp3","audio":"audio/work-088-audio.mp3","video":"","sample":false},{"id":"high-01","stage":"high","number":1,"title":"冰雪逐梦，魅力亚布力","school":"尚志市亚布力林区中学","artist":"王恩哲","description":"以国宝熊猫化身滑雪运动员为主角，身着东北花棉袄、围红绸，动感滑行于亚布力雪道。背景呈现缆车、雪场与林海雪原，配\"中国的达沃斯，世界的亚布力\"主题字，融合冰雪运动与地域文化，传递活力开放的亚布力形象。","shortText":"尚志市亚布力林区中学，王恩哲同学。作品《冰雪逐梦，魅力亚布力》。这只穿东北花棉袄的熊猫是滑雪运动员。看它身后的缆车和林海，整幅作品都在讲亚布力的冬天。","featured":true,"source":"尚志市亚布力林区中学","image":"assets/work-089.webp","shortAudio":"audio/work-089-shortAudio.mp3","audio":"audio/work-089-audio.mp3","video":"","sample":false},{"id":"high-02","stage":"high","number":2,"title":"雪都尚志喜迎宾朋","school":"尚志市苇河林区中学","artist":"佀宇金","description":"本作品设于尚志南站站前广场，塑造三个可爱雪雕 IP 形象，融入红星、锦鲤、松鼠等元素，传承红色精神，兼具冰雪童趣，喜迎八方游客，展现红城尚志冬日风采。","shortText":"尚志市苇河林区中学，佀宇金同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-090.webp","shortAudio":"audio/work-090-shortAudio.mp3","audio":"audio/work-090-audio.mp3","video":"","sample":false},{"id":"high-03","stage":"high","number":3,"title":"赤雪逐光","school":"尚志市职业技术教育中心学校","artist":"刘博","description":"以亚布力滑雪度假区为背景，双少年滑雪雪雕，红旗、书卷、雪山、雪花浮雕相伴，青春学子携手，以冰雪为载体传承红色信仰。","shortText":"尚志市职业技术教育中心学校，刘博同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-091.webp","shortAudio":"audio/work-091-shortAudio.mp3","audio":"audio/work-091-audio.mp3","video":"","sample":false},{"id":"high-04","stage":"high","number":4,"title":"雪都美景","school":"尚志市朝鲜族中学","artist":"宋佳琪","description":"以尚志蚂蚁河畔为创作点展示家乡冬季里的美，冰雪的世界。","shortText":"尚志市朝鲜族中学，宋佳琪同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-092.webp","shortAudio":"audio/work-092-shortAudio.mp3","audio":"audio/work-092-audio.mp3","video":"","sample":false},{"id":"high-05","stage":"high","number":5,"title":"雪落南站·尚志等你来","school":"尚志市苇河林区中学","artist":"李阳","description":"作品设计于尚志南站广场，拱门雪雕前男娃持糖葫芦、女娃捧雪花招手，旁置行李箱寓意迎客到站，右下卧雪雕东北虎；拱门浮雕白桦、松枝、火炬，拱顶红星点缀，传承红色抗联精神，展现雪都尚志温情，喜迎八方来客。","shortText":"尚志市苇河林区中学，李阳同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-093.webp","shortAudio":"audio/work-093-shortAudio.mp3","audio":"audio/work-093-audio.mp3","video":"","sample":false},{"id":"high-06","stage":"high","number":6,"title":"松雪寄怀，致敬尚志","school":"尚志市职业技术教育中心学校","artist":"武浩洋","description":"本作品还原赵尚志将军骑马铜像，保留地标庄重肃穆的整体气质；铜像与石基覆有薄雪，贴合尚志北国冬日冰雪特色。雪雕精灵形象，深度呼应尚志林区地域特色与红色文化底蕴，神情安静崇敬，表达对革命先烈的缅怀与致敬。","shortText":"尚志市职业技术教育中心学校，武浩洋同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-094.webp","shortAudio":"audio/work-094-shortAudio.mp3","audio":"audio/work-094-audio.mp3","video":"","sample":false},{"id":"high-07","stage":"high","number":7,"title":"雪铸英魂 红耀尚志","school":"尚志市职业技术教育中心学校","artist":"潘奕臣","description":"以尚志政府主楼为背景，雪雕塑造小红军、骏马、雄鹰与抗联浮雕，融红色风骨与冰雪艺术，致敬抗联英雄。","shortText":"尚志市职业技术教育中心学校，潘奕臣同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-095.webp","shortAudio":"audio/work-095-shortAudio.mp3","audio":"audio/work-095-audio.mp3","video":"","sample":false},{"id":"high-08","stage":"high","number":8,"title":"东北抗联精神","school":"尚志市苇河林区中学","artist":"闫婷婷","description":"以尚志骑马英雄雕像为背景，漫天飞雪，前景塑造抗联战士雪雕，雪块上雕刻红色大字“东北抗联精神”，冰雪氛围感浓厚，致敬东北抗联艰苦卓绝的奋斗岁月。","shortText":"尚志市苇河林区中学，闫婷婷同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-096.webp","shortAudio":"audio/work-096-shortAudio.mp3","audio":"audio/work-096-audio.mp3","video":"","sample":false},{"id":"high-09","stage":"high","number":9,"title":"雪韵帽儿山童趣乐园","school":"尚志市苇河林区中学","artist":"王炳暄","description":"以尚志帽儿山为背景，塑造冰雪孩童卡通雪雕。展现少年在帽儿山冬日山林游玩的场景，体现尚志山林冰雪风光，感受家乡山林雪景魅力，营造欢乐的雪都氛围。","shortText":"尚志市苇河林区中学，王炳暄同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-097.webp","shortAudio":"audio/work-097-shortAudio.mp3","audio":"audio/work-097-audio.mp3","video":"","sample":false},{"id":"high-10","stage":"high","number":10,"title":"尚小虎","school":"尚志市职业技术教育中心学校","artist":"陈秋旭","description":"本作品以雪雕质感的滑雪萌娃为核心形象，立足家乡尚志，将东北冰雪文化与红色抗联底蕴相融。借灵动可爱的雪塑造型，展现亚布力滑雪场、林海雪原的冰雪风情，在趣味冰雪运动中融入红色文化传承，以雪为媒宣传家乡，让游客感受北国冰雪魅力与厚重红色基因，实现文旅融合、以雪传情。","shortText":"尚志市职业技术教育中心学校，陈秋旭同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-098.webp","shortAudio":"audio/work-098-shortAudio.mp3","audio":"audio/work-098-audio.mp3","video":"","sample":false},{"id":"high-11","stage":"high","number":11,"title":"雪夜马灯","school":"尚志市朝鲜族中学","artist":"鲍子轩","description":"林海雪原-雪夜马灯： 雪夜村口，东北娃娃踮脚，把一盏马灯挂上雪雕白马的鞍旁。","shortText":"尚志市朝鲜族中学，鲍子轩同学。作品《雪夜马灯》。这幅作品只抓住了一个小动作，孩子踮起脚，把马灯挂到雪雕白马的鞍旁。雪夜里的一点灯光，让这一幕显得格外温暖。","featured":true,"source":"尚志市朝鲜族中学","image":"assets/work-099.webp","shortAudio":"audio/work-099-shortAudio.mp3","audio":"audio/work-099-audio.mp3","video":"","sample":false},{"id":"high-12","stage":"high","number":12,"title":"雪原铸碑","school":"尚志市朝鲜族中学","artist":"王浩","description":"林海雪原上，东北少年踩着雪堆，用雪凿为高大的雪雕纪念碑修出碑顶红星，让英雄之城的记忆继续生长。","shortText":"尚志市朝鲜族中学，王浩同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-100.webp","shortAudio":"audio/work-100-shortAudio.mp3","audio":"audio/work-100-audio.mp3","video":"","sample":false}]}</script>
-  <script id="winter-assets" type="application/json">{"snow":"assets/snow.jpg","forest":"assets/forest.jpg","skating":"assets/skating.webp","ink":"assets/ink.jpg","print":"assets/print.jpg"}</script>
-  <script id="guide-model" type="application/octet-stream" data-src="assets/guide-model.glb"></script>
-  <script id="robot-guide-model" type="application/octet-stream" data-src="assets/robot-guide-model.glb"></script>
+  <script id="gallery-data" type="application/json">{"title":"雪光画廊","template":"classical","layout":"stages","guideKind":"snowchild","backgroundMusic":"audio/background-music.mp3","cues":{"welcome":{"text":"大家好，我是雪童。欢迎来到雪光画廊，参观第一期“智绘雪都，传承冰雪文脉”人工智能设计大赛学生获奖作品。我们先看小学组，再去初中和高中展区。请跟我走吧！","audio":"audio/cue-welcome.mp3"},"primary-18":{"text":"小学组第一段看完啦。请顺着展墙往前走，看看接下来的同学们怎样用冰雪讲述家乡的故事。","audio":"audio/cue-primary-18.mp3"},"primary-35":{"text":"我们走到小学展区的后一半了。前面既有林海里的英雄故事，也有温泉、冻梨和滑雪场。请继续跟我走。","audio":"audio/cue-primary-35.mp3"},"primary-52":{"text":"小学组还剩最后一段。留意接下来出现的剪纸、红飘带和小动物，看看同学们怎样把它们放进冬日场景里。","audio":"audio/cue-primary-52.mp3"},"middle":{"text":"小学组就看到这里。现在请跟我走进初中展区，看看同学们笔下的帽儿山、亚布力和林海雪原。","audio":"audio/cue-middle.mp3"},"high":{"text":"接下来是高中展区。这里有穿花棉袄的滑雪熊猫，也有雪夜里的一盏马灯。我们按顺序看过去。","audio":"audio/cue-high.mp3"},"ending":{"text":"三组作品都看完啦。谢谢你跟着我参观雪光画廊。想听哪一幅的完整创意，可以打开作品详情继续听。我们下次见！","audio":"audio/cue-ending.mp3"}},"welcomeAudio":"audio/welcomeAudio.mp3","welcomeText":"大家好，我是雪童。欢迎来到雪光画廊，参观第一期“智绘雪都，传承冰雪文脉”人工智能设计大赛学生获奖作品。我们先看小学组，再去初中和高中展区。请跟我走吧！","endingAudio":"audio/endingAudio.mp3","endingText":"三组作品都看完啦。谢谢你跟着我参观雪光画廊。想听哪一幅的完整创意，可以打开作品详情继续听。我们下次见！","works":[{"id":"primary-01","stage":"primary","number":1,"title":"木耳之乡 魅力苇河","school":"尚志市苇河镇中心学校","artist":"曹旭","description":"以木耳之乡苇河为题，亚丁宾馆广场前，两孩童捧木耳对称，白雪为体、红黑点缀，刻木耳之乡魅力苇河。","shortText":"尚志市苇河镇中心学校，曹旭同学。作品《木耳之乡 魅力苇河》。画里的两个孩子捧着木耳。白雪、红色和黑色搭在一起，一眼就能认出苇河有名的木耳。","featured":true,"source":"尚志市苇河镇中心学校","image":"assets/work-001.webp","shortAudio":"audio/work-001-shortAudio.mp3","audio":"audio/work-001-audio.mp3","video":"","sample":false},{"id":"primary-02","stage":"primary","number":2,"title":"冰雪少年","school":"尚志市苇河镇中心学校","artist":"葛昕淼","description":"以尚志南站为家乡地标，塑造冰雪少年，展现雪都风采。","shortText":"尚志市苇河镇中心学校，葛昕淼同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-002.webp","shortAudio":"audio/work-002-shortAudio.mp3","audio":"audio/work-002-audio.mp3","video":"","sample":false},{"id":"primary-03","stage":"primary","number":3,"title":"雪韵少年","school":"尚志市苇河镇中心学校","artist":"宋梦娇","description":"亚布力滑雪度假区，少年帅气切弯驰骋，尽显冰雪活力。","shortText":"尚志市苇河镇中心学校，宋梦娇同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-003.webp","shortAudio":"audio/work-003-shortAudio.mp3","audio":"audio/work-003-audio.mp3","video":"","sample":false},{"id":"primary-04","stage":"primary","number":4,"title":"雪韵迎宾","school":"尚志市苇河镇中心学校","artist":"杨洣","description":"圆润可爱雪人，红帽红围巾配雪花，书卷元素融合雪都尚志风情，“尚志欢迎您”传递热情。","shortText":"尚志市苇河镇中心学校，杨洣同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-004.webp","shortAudio":"audio/work-004-shortAudio.mp3","audio":"audio/work-004-audio.mp3","video":"","sample":false},{"id":"primary-05","stage":"primary","number":5,"title":"雪润书香","school":"尚志市实验小学","artist":"刘芸赫","description":"本作品以校园冰雪文化与书香校园建设为核心，将可爱雪人化作小小读书人，一坐一站共赴阅读之趣。两侧雪雕书架镌刻“书香校园、阅伴成长”，搭配本校教学楼作为背景，把冬日冰雪之美与阅读育人理念相融，借洁白雪雕寄托对孩子们在书海中快乐成长的美好期许。","shortText":"尚志市实验小学，刘芸赫同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-005.webp","shortAudio":"audio/work-005-shortAudio.mp3","audio":"audio/work-005-audio.mp3","video":"","sample":false},{"id":"primary-06","stage":"primary","number":6,"title":"冬日广场遇雪宝","school":"尚志市苇河镇中心学校","artist":"马崧昊","description":"赛道一：以尚志人民广场为地标，帽儿山为背景，冰雪卡通形象搭配雪雕，展现尚志冰雪魅力。","shortText":"尚志市苇河镇中心学校，马崧昊同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-006.webp","shortAudio":"audio/work-006-shortAudio.mp3","audio":"audio/work-006-audio.mp3","video":"","sample":false},{"id":"primary-07","stage":"primary","number":7,"title":"长征组歌","school":"尚志市实验小学","artist":"范紫妍","description":"尚志地标：人民广场、抗联纪念碑 创意构思：宏大叙事风格，采用写实大型雪雕群雕，主体为红军长征中翻雪山、过草地的经典场景，中间雕刻出醒目的“90”字样与巨大的红五星。粗犷的雪雕纹理展现历史的沧桑与信仰的力量。","shortText":"尚志市实验小学，范紫妍同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-007.webp","shortAudio":"audio/work-007-shortAudio.mp3","audio":"audio/work-007-audio.mp3","video":"","sample":false},{"id":"primary-08","stage":"primary","number":8,"title":"雪映英雄城","school":"尚志市苇河镇中心学校","artist":"朱欣彤","description":"选取地标：尚志市纪念广场正中的英雄骑马塑像，以及被积雪覆盖的花岗岩基座。 画面构思：前景左侧是圆润可爱的3D雪娃：3D 卡通雪娃，全身由白雪塑成，圆润可爱，头戴正红针织绒帽、帽顶白色绒球，系正红长围巾，橘色小鼻子，黑亮圆眼，粉红脸颊，面带微笑；佩戴简洁滑雪护目镜，双手握滑雪杖，脚下踩着一对迷你滑雪板，身体微微前倾，呈开心滑行姿态；中景英雄骑马塑像立于积雪基座，基座正面不刻姓名，只留石材与雪痕；背景是雾凇雪松、雪顶楼群、深蓝晴空与漫天飘雪。 表现手法：采用3D渲染的雪质材质与柔和次表面散射表现人物，再把雪娃与雪景地标合成同一冷调环境光下，补接触阴影与飘雪，浅景深突出主体，整体达到“雪雕／雪塑”的质感。 色彩：白雪白为底，浅冰蓝作雪影与天空，正红只用于绒帽与围巾，形成“冷底暖点”；塑像保持沉稳的深色，避免过度鲜艳。 规范处理：画面不出现任何文字、水印、商业Logo、校名与姓名；不使用真实历史人物姓名与称谓，塑像仅以地标形象出现，庄重正向，不戏谑、不丑化。","shortText":"尚志市苇河镇中心学校，朱欣彤同学。","featured":false,"source":"尚志市苇河镇中心学校","image":"assets/work-008.webp","shortAudio":"audio/work-008-shortAudio.mp3","audio":"audio/work-008-audio.mp3","video":"","sample":false},{"id":"primary-09","stage":"primary","number":9,"title":"冰雪少年，勇敢追梦","school":"尚志市一曼小学","artist":"张淏森","description":"以 “冰雪少年，勇敢追梦” 为主题，塑造一名踩滑雪板、张开双臂的童趣少年雪雕，通过迎风滑行、快乐向前的姿态，表现少年儿童朝气蓬勃、自信勇敢、追逐梦想的精神风貌。作品将少年形象、冰雪运动与亚布力滑雪场自然融合，适合景区打卡、冰雪节展示和青少年主题宣传。","shortText":"尚志市一曼小学，张淏森同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-009.webp","shortAudio":"audio/work-009-shortAudio.mp3","audio":"audio/work-009-audio.mp3","video":"","sample":false},{"id":"primary-10","stage":"primary","number":10,"title":"树莓娃娃在尚志很想你","school":"尚志市一曼小学","artist":"房玉宝","description":"尚志家乡特产红树梅，用红树莓做人物，吸引八方来客。既了解了尚志的地域文化，让冰雪带动家乡的发展，让尚志越来越好。","shortText":"尚志市一曼小学，房玉宝同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-010.webp","shortAudio":"audio/work-010-shortAudio.mp3","audio":"audio/work-010-audio.mp3","video":"","sample":false},{"id":"primary-11","stage":"primary","number":11,"title":"魅力亚雪","school":"尚志市一曼小学","artist":"朱世涵","description":"作品以 “少年逐梦、冰雪飞扬” 为主题，塑造一名勇敢滑行的卡通滑雪少年，通过动感的滑雪姿态，表现少年儿童朝气蓬勃、奋勇争先、不畏严寒的精神风貌，同时融合黑龙江冰雪文化与亚布力滑雪场地域特色，打造具有观赏性、互动性和童趣感的雪雕艺术作品。","shortText":"尚志市一曼小学，朱世涵同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-011.webp","shortAudio":"audio/work-011-shortAudio.mp3","audio":"audio/work-011-audio.mp3","video":"","sample":false},{"id":"primary-12","stage":"primary","number":12,"title":"雪都迎客--亚布力欢迎您","school":"尚志市一曼小学","artist":"李政洋","description":"以亚布力西站为背景，虎娃红星象征尚志抗联英雄精神，熊猫娃持杖滑雪展现雪都活力，二者并肩迎客，传递\"英雄之城、雪都尚志\"的热情与冰雪魅力","shortText":"尚志市一曼小学，李政洋同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-012.webp","shortAudio":"audio/work-012-shortAudio.mp3","audio":"audio/work-012-audio.mp3","video":"","sample":false},{"id":"primary-13","stage":"primary","number":13,"title":"雪雕颂志红耀雪都","school":"尚志市一曼小学","artist":"殷焕闯","description":"赛道一：以举国旗的卡通雪雕少年为主体，基座刻“尚志雪都”，背景为尚志市政府建筑。结合红色爱国元素与冰雪雪雕，展现英雄之城尚志的红色底蕴与冰雪魅力。","shortText":"尚志市一曼小学，殷焕闯同学。","featured":false,"source":"尚志市一曼小学","image":"assets/work-013.webp","shortAudio":"audio/work-013-shortAudio.mp3","audio":"audio/work-013-audio.mp3","video":"","sample":false},{"id":"primary-14","stage":"primary","number":14,"title":"帽小冰","school":"尚志市东浦小学","artist":"叶桐畅","description":"以尚志帽儿山地标、林海冰雪为灵感，融合尚志红色底蕴。造型简约圆润，适配雪雕雕刻，搭配特色雪帽、冰晶翅膀、红围巾，辨识度高。主打童趣风格，配套 slogan“冰雪帽儿山，童趣雪世界”，可用于雪雕、 AI 命令词（提示词） 以尚志帽儿山为背景，生成冰雪主题卡通形象画面，以突出本地冰雪氛围，童趣感强，有宣传语。","shortText":"尚志市东浦小学，叶桐畅同学。","featured":false,"source":"尚志市东浦小学","image":"assets/work-014.webp","shortAudio":"audio/work-014-shortAudio.mp3","audio":"audio/work-014-audio.mp3","video":"","sample":false},{"id":"primary-15","stage":"primary","number":15,"title":"雪映英雄，童心致敬","school":"东浦小学","artist":"张文萱","description":"依托尚志本地红色地标赵尚志将军塑像进行创作，塑造两个敬礼的可爱雪雕形象。冰雪小雪人代表雪都特色，敬礼动作表达对英雄的崇敬，将冰雪美学与红色精神相融，传递铭记英雄、传承冰雪文脉的美好愿景。","shortText":"东浦小学，张文萱同学。","featured":false,"source":"东浦小学","image":"assets/work-015.webp","shortAudio":"audio/work-015-shortAudio.mp3","audio":"audio/work-015-audio.mp3","video":"","sample":false},{"id":"primary-16","stage":"primary","number":16,"title":"冰雪童趣","school":"尚志市东浦小学","artist":"李沐纯","description":"这张作品以东北雪乡为场景，打造可爱雪雕孩童形象，整体突出蓬松雪粒质感。画面融入红灯笼、木屋、玉米辣椒串等东北民俗元素，营造喜庆温暖的冬日氛围。孩童乘白色雪雕爬犁，搭配浅色帽子、红围巾与树莓印花，细节灵动，既展现冰雪之美，又传递出欢乐治愈的童年味道，助力推广本地三农产业及冰雪文化。","shortText":"尚志市东浦小学，李沐纯同学。","featured":false,"source":"尚志市东浦小学","image":"assets/work-016.webp","shortAudio":"audio/work-016-shortAudio.mp3","audio":"audio/work-016-audio.mp3","video":"","sample":false},{"id":"primary-17","stage":"primary","number":17,"title":"雪映丰碑，驶向新程","school":"尚志市亚布力林区第一小学","artist":"刘添奕","description":"所选地标为尚志抗联纪念碑，将红色传承、冰雪地域特色、时代发展融为一体。","shortText":"尚志市亚布力林区第一小学，刘添奕同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-017.webp","shortAudio":"audio/work-017-shortAudio.mp3","audio":"audio/work-017-audio.mp3","video":"","sample":false},{"id":"primary-18","stage":"primary","number":18,"title":"南站雪宝一家亲","school":"尚志市希望小学","artist":"杨晨曦","description":"以尚志南站为地标，刻画雪宝一家六口在站前欢聚的画面：雪人爸妈围着红围巾、戴棉帽，小雪宝两个坐爬犁、两个举糖葫芦，晶莹冰台衬着蓝天与雪松，寓意冰雪文脉代代相传、家乡日子热气腾腾。","shortText":"尚志市希望小学，杨晨曦同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-018.webp","shortAudio":"audio/work-018-shortAudio.mp3","audio":"audio/work-018-audio.mp3","video":"","sample":false},{"id":"primary-19","stage":"primary","number":19,"title":"一卷雪色忆英雄","school":"尚志市尚义小学","artist":"季嘉林","description":"作品以冰雪长卷为创意载体，将尚志抗联历史、冰雪文旅与高铁时代融合为一段连续的城市记忆。画面从林海雪原中的英雄足迹展开，过渡到亚布力滑雪的动感魅力，最后以高铁列车驶向未来，寓意尚志从红色历史走向冰雪新时代。作品放置于尚志南站站前广场，突出“英雄之城，雪都尚志”的城市名片。","shortText":"尚志市尚义小学，季嘉林同学。作品《一卷雪色忆英雄》。请顺着这幅长卷看。先是林海雪原里的英雄足迹，再是亚布力的滑雪场，最后是一列驶向未来的高铁。","featured":true,"source":"尚志市尚义小学","image":"assets/work-019.webp","shortAudio":"audio/work-019-shortAudio.mp3","audio":"audio/work-019-audio.mp3","video":"","sample":false},{"id":"primary-20","stage":"primary","number":20,"title":"亚雪娃","school":"尚志市尚义小学","artist":"王琳棋","description":"作品以亚布力滑雪场为创作背景，以亚布力冰雪为主题，雪雕造型一对雪娃娃，一个代表滑雪运动，一个手持树莓、黑木耳展现本地物产，搭配东北大花围巾，冰台雪花纹饰，背景滑雪场缆车雪山，融合冰雪风光与地域特色。","shortText":"尚志市尚义小学，王琳棋同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-020.webp","shortAudio":"audio/work-020-shortAudio.mp3","audio":"audio/work-020-audio.mp3","video":"","sample":false},{"id":"primary-21","stage":"primary","number":21,"title":"雪铸初心","school":"尚志市尚志小学","artist":"朱芮含","description":"教师赛道一创作思路： 冬日清晨，我在赵尚志将军雕像广场堆了一个高大的军人雪人。雪人戴着绿色军帽，帽上有一颗红星，围着红围巾，手里还举着一面鲜艳的五星红旗。它站在雪雕基座上，像一名坚定的守护者。雪花轻轻飘落，身后的赵尚志将军骑马纪念碑静静伫立。我想通过这个雪人表达对英雄的敬意，也希望把爱国的种子埋在心里。 学生赛道一创作思路： 我和小伙伴在赵尚志将军雕像广场做了一组雪雕。中间是一位军人大雪人，戴着红星军帽，围着红围巾，神情坚定。旁边是两个学生小雪人，戴着棉帽和围巾，胸前有红领巾，手里抱着书本。我们把雪人排成一行，站在雪基座上，就像英雄精神在一代一代传下去。看着身后的纪念碑，我觉得今天的幸福生活来之不易，我们要好好学习，热爱祖国。","shortText":"尚志市尚志小学，朱芮含同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-021.webp","shortAudio":"audio/work-021-shortAudio.mp3","audio":"audio/work-021-audio.mp3","video":"","sample":false},{"id":"primary-22","stage":"primary","number":22,"title":"小小抗日英雄","school":"尚志市尚志小学","artist":"苏子涵","description":"亚布力滑雪度假区、帽儿山、林海雪原","shortText":"尚志市尚志小学，苏子涵同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-022.webp","shortAudio":"audio/work-022-shortAudio.mp3","audio":"audio/work-022-audio.mp3","video":"","sample":false},{"id":"primary-23","stage":"primary","number":23,"title":"林海雪娃奔新程","school":"尚志市尚志小学","artist":"王若汐","description":"亚布力林海雪道，雪娃娃冲下来，红围巾扬起，红麦穗心随行。","shortText":"尚志市尚志小学，王若汐同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-023.webp","shortAudio":"audio/work-023-shortAudio.mp3","audio":"audio/work-023-audio.mp3","video":"","sample":false},{"id":"primary-24","stage":"primary","number":24,"title":"雪娃迎春","school":"尚志市尚志小学","artist":"赵欣然","description":"作品扎根尚志红色文化与冰雪地域特色，把红色精神、冰雪文旅、少年爱国情怀融合在一起。以可爱雪人形象代表本地少年，传承抗联精神，展现尚志小城冬日浪漫、积极向上的风貌。","shortText":"尚志市尚志小学，赵欣然同学。","featured":false,"source":"尚志市尚志小学","image":"assets/work-024.webp","shortAudio":"audio/work-024-shortAudio.mp3","audio":"audio/work-024-audio.mp3","video":"","sample":false},{"id":"primary-25","stage":"primary","number":25,"title":"雪都迎宾","school":"尚志市希望小学","artist":"李想","description":"选取尚志南站，以双雪娃持雪板迎宾，蓝白冰晶展现雪都热情。","shortText":"尚志市希望小学，李想同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-025.webp","shortAudio":"audio/work-025-shortAudio.mp3","audio":"audio/work-025-audio.mp3","video":"","sample":false},{"id":"primary-26","stage":"primary","number":26,"title":"冰雪承魂 红韵薪传","school":"尚志市河东乡中心学校","artist":"袁志博","description":"背景为尚志南站，巨型雪雕展现抗联英雄与红星，雪道蜿蜒。前景雪人手拿雪杖，将高铁地标、红色历史与冰雪活力交融。","shortText":"尚志市河东乡中心学校，袁志博同学。","featured":false,"source":"尚志市河东乡中心学校","image":"assets/work-026.webp","shortAudio":"audio/work-026-shortAudio.mp3","audio":"audio/work-026-audio.mp3","video":"","sample":false},{"id":"primary-27","stage":"primary","number":27,"title":"雪都迎宾・双宝贺冬","school":"尚志市希望小学","artist":"周楚乔","description":"以尚志市政府办公楼为背景，覆雪楼顶与门廊庄重端正，两侧布雪花灯柱、覆雪松树与红灯笼；前景两只卡通雪雕形象一左一右，左者捧雪花、右者提暖灯，居于画面中轴两侧对称呼应。冷调冰雪与红色围巾暖色点级对比，传递“英雄之城、雪都尚志“的冬日温度与迎宾之谊。","shortText":"尚志市希望小学，周楚乔同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-027.webp","shortAudio":"audio/work-027-shortAudio.mp3","audio":"audio/work-027-audio.mp3","video":"","sample":false},{"id":"primary-28","stage":"primary","number":28,"title":"雪原星火","school":"尚志市特殊教育学校","artist":"张世山","description":"选赵尚志纪念馆为地标：雪后馆前，两少年仰望红星，少年捧军号、少女背药箱提灯，雾凇飞雪，精神如星火。","shortText":"尚志市特殊教育学校，张世山同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-028.webp","shortAudio":"audio/work-028-shortAudio.mp3","audio":"audio/work-028-audio.mp3","video":"","sample":false},{"id":"primary-29","stage":"primary","number":29,"title":"雪原鹿语·菇屋藏冬","school":"尚志市希望小学","artist":"徐然菲","description":"以中国雪乡大门为实景背景，设计软萌灵鹿雪雕：小鹿立于蘑菇形雪台，颈间红围巾添暖。底座取雪乡标志性 “蘑菇屋” 意象，上圆下收、雪檐厚实，重心稳、易堆雪雕刻，暗合 “雪乡人家” 的温情意境。","shortText":"尚志市希望小学，徐然菲同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-029.webp","shortAudio":"audio/work-029-shortAudio.mp3","audio":"audio/work-029-audio.mp3","video":"","sample":false},{"id":"primary-30","stage":"primary","number":30,"title":"雪都迎宾","school":"尚志市苇河林区小学","artist":"徐瑾瑜","description":"以尚志南站为背景创作 “雪都迎宾” 立体雪雕。圆滚滚的雪塑使者站在广场中央，层层白雪堆出饱满立体造型，漫天雪花缓缓飘落。用童趣的冰雪形象迎接八方来客，展现英雄之城、雪都尚志纯净热烈的冬日风情。","shortText":"尚志市苇河林区小学，徐瑾瑜同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-030.webp","shortAudio":"audio/work-030-shortAudio.mp3","audio":"audio/work-030-audio.mp3","video":"","sample":false},{"id":"primary-31","stage":"primary","number":31,"title":"雪铸抗联魂","school":"尚志市实验小学","artist":"徐若溪","description":"以尚志抗联纪念碑为背景，融合冰雪地域文化，突出英雄之城的冰雪氛围。雪雕立体简单，易于雕刻，眼神传递强烈的信念，能让人感同身受。","shortText":"尚志市实验小学，徐若溪同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-031.webp","shortAudio":"audio/work-031-shortAudio.mp3","audio":"audio/work-031-audio.mp3","video":"","sample":false},{"id":"primary-32","stage":"primary","number":32,"title":"可爱的树莓娃娃","school":"尚志市黑龙宫学校","artist":"李旭洋","description":"这张图将原本可爱的树莓雪人塑造成亚布力滑雪场里的大型雪雕打卡装置，保留了景区石碑、雪地、建筑和蓝天等真实环境元素，使画面更像游客现场拍摄的冰雪节照片。用尚志特产代表做吉祥物，彰显尚志的热情好客。","shortText":"尚志市黑龙宫学校，李旭洋同学。","featured":false,"source":"尚志市黑龙宫学校","image":"assets/work-032.webp","shortAudio":"audio/work-032-shortAudio.mp3","audio":"audio/work-032-audio.mp3","video":"","sample":false},{"id":"primary-33","stage":"primary","number":33,"title":"雪韵林海·红色传承","school":"尚志市实验小学","artist":"杨孟想","description":"赛道一：以旗帜造型雪雕为主体，雕刻两名抗联战士形象，搭配林海雪原、抗联木屋、青松与红旗，融合尚志红色历史与冰雪风光。雪雕造型稳重，层次清晰，结构合理，具备实地雪雕落地雕刻的可行性。","shortText":"尚志市实验小学，杨孟想同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-033.webp","shortAudio":"audio/work-033-shortAudio.mp3","audio":"audio/work-033-audio.mp3","video":"","sample":false},{"id":"primary-34","stage":"primary","number":34,"title":"林海英风","school":"尚志市一面坡镇中心学校","artist":"吕孟桐","description":"赛道一：地标以尚志市林海雪原和抗联英雄剪影为主体，用圆润敦实雪雕表现英雄队伍，呼应“英雄之城、雪都尚志”。白雪白、浅冰蓝营造雪原氛围，正红旗帜与红星点题红色底蕴，结构厚重便于现场雕刻。","shortText":"尚志市一面坡镇中心学校，吕孟桐同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-034.webp","shortAudio":"audio/work-034-shortAudio.mp3","audio":"audio/work-034-audio.mp3","video":"","sample":false},{"id":"primary-35","stage":"primary","number":35,"title":"薪火少年","school":"尚志市亚布力林区第一小学","artist":"王梓萌","description":"选取珠河抗日游击队纪念碑作为尚志红色地标。白雪青松环绕纪念碑，前景雪雕少年佩戴红领巾，手捧红星，旁有书卷与苍松。画面将红色纪念地标、雪雕形象相融，传承抗联精神，表达少年铭记历史、赓续红色薪火的美好愿景。","shortText":"尚志市亚布力林区第一小学，王梓萌同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-035.webp","shortAudio":"audio/work-035-shortAudio.mp3","audio":"audio/work-035-audio.mp3","video":"","sample":false},{"id":"primary-36","stage":"primary","number":36,"title":"雾起温池 雪落梨香","school":"尚志市亚布力林区第一小学","artist":"王浩轩","description":"以亚布力森林温泉为场景，雪山林海、滑雪缆车勾勒北国冬景，温泉雾气袅袅。卡通萌娃头戴红星棉帽，坐于池沿品尝冻梨，将冰雪、温泉、东北特色美食结合，冷暖光影相融，童趣满满，展现亚布力冬日独特的文旅风情。","shortText":"尚志市亚布力林区第一小学，王浩轩同学。作品《雾起温池 雪落梨香》。你看，画里的小朋友坐在温泉边吃冻梨。雪山、热气和冻梨放在一起，这就是作者眼中的亚布力冬天。","featured":true,"source":"尚志市亚布力林区第一小学","image":"assets/work-036.webp","shortAudio":"audio/work-036-shortAudio.mp3","audio":"audio/work-036-audio.mp3","video":"","sample":false},{"id":"primary-37","stage":"primary","number":37,"title":"雪玫映丰碑","school":"尚志市黑龙宫学校","artist":"王美琪","description":"作品以珠河抗日游击队纪念碑为主体，融合尚志红色抗联文化与冰雪地域文化，搭配雪雕白玫瑰寄托缅怀。雪原青松相伴，冰雪为礼，在北国雪景里致敬抗联英烈，传承红色根脉，抒发热爱家乡、铭记英雄的真挚情怀。","shortText":"尚志市黑龙宫学校，王美琪同学。","featured":false,"source":"尚志市黑龙宫学校","image":"assets/work-037.webp","shortAudio":"audio/work-037-shortAudio.mp3","audio":"audio/work-037-audio.mp3","video":"","sample":false},{"id":"primary-38","stage":"primary","number":38,"title":"雪都小卫士·亚布力奇遇","school":"尚志市特殊教育学校","artist":"王舒涵","description":"画面主体是敦实可爱的卡通雪人，红星帽子、红围巾是红色精神符号；雪人姿态活泼正在雪道滑行。远景完整展现亚布力滑雪度假区群山与建筑，蓝天白雪，雪花缓缓飘落。把尚志冰雪运动旅游风貌和抗联红色文化符号结合，画面童趣，适合学生参赛。","shortText":"尚志市特殊教育学校，王舒涵同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-038.webp","shortAudio":"audio/work-038-shortAudio.mp3","audio":"audio/work-038-audio.mp3","video":"","sample":false},{"id":"primary-39","stage":"primary","number":39,"title":"雪趣尚志，迎客而来","school":"尚志市希望小学","artist":"田子俞","description":"所选尚志地标：尚志南站。 画面构思：尚志南站广场摆放一大一小两只憨态雪人，红绸飘带随风扬起，搭配纯净白雪与晴朗蓝天，活泼灵动，展现雪都热情好客的氛围。","shortText":"尚志市希望小学，田子俞同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-039.webp","shortAudio":"audio/work-039-shortAudio.mp3","audio":"audio/work-039-audio.mp3","video":"","sample":false},{"id":"primary-40","stage":"primary","number":40,"title":"雪砺忠魂 · 尚志雄征","school":"尚志市八一希望学校","artist":"常语琪","description":"选取的尚志地标：尚志转盘道将军骑马铜像。 创意思路：以尚志赵尚志将军铜像为背景，雪雕塑造抗联战士群像，简化轮廓、低机位构图，以冰雪传承红色精神。","shortText":"尚志市八一希望学校，常语琪同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-040.webp","shortAudio":"audio/work-040-shortAudio.mp3","audio":"audio/work-040-audio.mp3","video":"","sample":false},{"id":"primary-41","stage":"primary","number":41,"title":"雪小兵 向光行","school":"尚志市八一希望学校","artist":"刘婧雯","description":"赛道一： 以尚志政府大楼为背景，用雪雕小红军形象呼应尚志红色底蕴。号角象征传承，红旗寄托信仰，冰雪为载体，将红色精神与本地风貌相融，致敬先烈，传递初心薪火。","shortText":"尚志市八一希望学校，刘婧雯同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-041.webp","shortAudio":"audio/work-041-shortAudio.mp3","audio":"audio/work-041-audio.mp3","video":"","sample":false},{"id":"primary-42","stage":"primary","number":42,"title":"雪都尚志·红色追梦","school":"尚志市八一希望学校","artist":"梁坤","description":"皑皑冰雪包裹着赵尚志烈士纪念碑，帽儿山静立在林海雪原之间。冰雪塑造的小红军踏雪向前，战马奔腾、红旗飞扬。借冰雪尚志的独特文脉，致敬抗联英雄，传承红色记忆，展现少年心怀信仰、踏雪追梦的赤诚。","shortText":"尚志市八一希望学校，梁坤同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-042.webp","shortAudio":"audio/work-042-shortAudio.mp3","audio":"audio/work-042-audio.mp3","video":"","sample":false},{"id":"primary-43","stage":"primary","number":43,"title":"雪铸英魂","school":"尚志市八一希望学校","artist":"刘奕晗","description":"本作品以珠河抗日游击队纪念碑为背景，用冰雪塑造抗联战士群像，战士一手持冲锋号、一手握钢枪，在雪原定格冲锋姿态，缅怀珠河抗日先烈，传承不屈的东北抗联精神。","shortText":"尚志市八一希望学校，刘奕晗同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-043.webp","shortAudio":"audio/work-043-shortAudio.mp3","audio":"audio/work-043-audio.mp3","video":"","sample":false},{"id":"primary-44","stage":"primary","number":44,"title":"回望·今朝","school":"尚志市苇河林区小学","artist":"翟浩宇","description":"所选地标：尚志抗联纪念碑 创意思路：以英雄纪念塔为背景，抗联女战士怀抱幼儿眺望远方现代城市高楼与高铁剪影，寓意英雄之城今昔对比、美好生活来之不易，传承红色基因。","shortText":"尚志市苇河林区小学，翟浩宇同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-044.webp","shortAudio":"audio/work-044-shortAudio.mp3","audio":"audio/work-044-audio.mp3","video":"","sample":false},{"id":"primary-45","stage":"primary","number":45,"title":"雪都尚志.英雄驰雪","school":"实验小学","artist":"苏金颖","description":"本作品为落地式广场雪雕设计，以赵尚志骑马冲锋形象为核心,雪雕搭配冰晶立柱，底座镌刻“雪都尚志”，雕塑位于尚志转盘道，军帽上红星醒目，将英雄红色文脉与尚志冰雪城市特色相融，用雪雕艺术英雄，展现雪都尚志独有的红色冰雪家乡文化，以AI创意赋能传统雪雕技艺。","shortText":"实验小学，苏金颖同学。","featured":false,"source":"实验小学","image":"assets/work-045.webp","shortAudio":"audio/work-045-shortAudio.mp3","audio":"audio/work-045-audio.mp3","video":"","sample":false},{"id":"primary-46","stage":"primary","number":46,"title":"雪浪之巅·亚布力飞熊","school":"尚志市特殊教育学校","artist":"董恩成","description":"以亚布力企业家博物馆为背景，设计白熊滑雪落地雪雕。白熊戴蓝镜、系红巾，滑雪板与螺旋波浪雪座无缝融合，圆润敦实极具落地可行性。傍晚蓝调，博物馆暖光与白雪雕交相辉映，展现冰雪激情与建筑之美。","shortText":"尚志市特殊教育学校，董恩成同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-046.webp","shortAudio":"audio/work-046-shortAudio.mp3","audio":"audio/work-046-audio.mp3","video":"","sample":false},{"id":"primary-47","stage":"primary","number":47,"title":"雪塑志魂","school":"尚志市八一希望学校","artist":"杨翔","description":"赛道一：以尚志南站站前雪雕为地标，冰雪雕琢人物形象，雪塑寄志。融合松林、木屋、滑雪元素，借北国白雪承载红色记忆，展现尚志冰雪风光，传承先辈精神与家乡冰雪文脉。","shortText":"尚志市八一希望学校，杨翔同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-047.webp","shortAudio":"audio/work-047-shortAudio.mp3","audio":"audio/work-047-audio.mp3","video":"","sample":false},{"id":"primary-48","stage":"primary","number":48,"title":"冰雪映童心 少年爱家乡","school":"尚志市苇河林区小学","artist":"赵翎宇","description":"红领巾少年、纪念馆、书本、标语，融红色传承、童趣及尚志地域文化，表达少年传承抗联精神、热爱家乡主题。","shortText":"尚志市苇河林区小学，赵翎宇同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-048.webp","shortAudio":"audio/work-048-shortAudio.mp3","audio":"audio/work-048-audio.mp3","video":"","sample":false},{"id":"primary-49","stage":"primary","number":49,"title":"雪都少年：传承红色文脉","school":"尚志市特殊教育学校","artist":"邢一航","description":"头戴红星绒帽、围着红围巾的冰雪少年，手捧雪花站在尚志抗联纪念碑前，背景融尚志地域内各地标站，白蓝配正红，温暖、明亮、可爱、励志，展现红色文化与冰雪运动的传承。","shortText":"尚志市特殊教育学校，邢一航同学。","featured":false,"source":"尚志市特殊教育学校","image":"assets/work-049.webp","shortAudio":"audio/work-049-shortAudio.mp3","audio":"audio/work-049-audio.mp3","video":"","sample":false},{"id":"primary-50","stage":"primary","number":50,"title":"雪铸丰碑 少年致敬","school":"尚志市亚布力林区第一小学","artist":"邸禹哲","description":"选取尚志地标尚志抗联纪念碑，塑造身着抗联棉衣、头戴红星帽的少年形象。少年立于画面右侧，抬手敬礼仰望纪念碑，林海雪原、雾凇雪松烘托冬日氛围，以少年致敬英雄，传承抗联红色精神。","shortText":"尚志市亚布力林区第一小学，邸禹哲同学。","featured":false,"source":"尚志市亚布力林区第一小学","image":"assets/work-050.webp","shortAudio":"audio/work-050-shortAudio.mp3","audio":"audio/work-050-audio.mp3","video":"","sample":false},{"id":"primary-51","stage":"primary","number":51,"title":"尚小牛","school":"尚志市老街基学校","artist":"孙晓雪","description":"吉祥物名称：尚小牛。 寓意：“尚”代表尚志市，寓意崇尚英雄、崇尚拼搏；“小牛”取自尚志“中国寒牛之乡”特色，象征勤劳勇敢、积极向上，代表朝气蓬勃的尚志少年形象。色彩以冰雪白、晴空蓝为主，搭配中国红，干净明快、富有活力。 文化内涵：形象为身着冰雪运动装备、佩戴红领巾与红军帽的可爱小牛，手持红旗，融入地域标识，融合尚志红色抗联文化、冰雪文化与寒牛特色产业文化，传承红色基因，弘扬抗联精神，展现尚志少年不畏困难、勇敢拼搏的精神风貌。","shortText":"尚志市老街基学校，孙晓雪同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-051.webp","shortAudio":"audio/work-051-shortAudio.mp3","audio":"audio/work-051-audio.mp3","video":"","sample":false},{"id":"primary-52","stage":"primary","number":52,"title":"雪铸尚志丰碑","school":"尚志市八一希望学校","artist":"姜芃泽","description":"选取尚志地标——转盘道赵尚志将军雕塑。以雕塑为背景，前方打造雪雕浮雕，刻画抗联战士身着厚棉衣，在雪原冲锋、卧射、指挥的战斗姿态，冰雪为主色调。雪雕镌刻 “英雄之城 雪都尚志”，再现林海雪原抗联斗争场景，传承赵尚志将军的英雄精神。","shortText":"尚志市八一希望学校，姜芃泽同学。","featured":false,"source":"尚志市八一希望学校","image":"assets/work-052.webp","shortAudio":"audio/work-052-shortAudio.mp3","audio":"audio/work-052-audio.mp3","video":"","sample":false},{"id":"primary-53","stage":"primary","number":53,"title":"红飘纸上，雪满青山","school":"尚志市老街基学校","artist":"宋梓琪","description":"所选地标：尚志抗联纪念碑、赵尚志纪念馆、帽儿山、林海雪原。用非遗剪纸艺术形式，将红色文化与冰雪文化融合，三色剪纸层次，突出尚志红色基因与民俗审美。冰雪是尚志的底色，红色是精神内核，少年象征传承，在纸艺层次间，诉说英雄之城的故事。","shortText":"尚志市老街基学校，宋梓琪同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-053.webp","shortAudio":"audio/work-053-shortAudio.mp3","audio":"audio/work-053-audio.mp3","video":"","sample":false},{"id":"primary-54","stage":"primary","number":54,"title":"剪纸里的红色雪都","school":"尚志市老街基学校","artist":"张天一","description":"将传统剪纸艺术与冰雪主题结合，用红飘带象征红色血脉，白鸽代表和平，雪原青松烘托肃穆氛围，以少年形象传递少年传承抗联精神、热爱家乡的心意。","shortText":"尚志市老街基学校，张天一同学。作品《剪纸里的红色雪都》。作者把剪纸和冰雪放在同一幅作品里。红飘带和白鸽是两个醒目的细节，一边纪念英雄，一边寄托对和平的愿望。","featured":true,"source":"尚志市老街基学校","image":"assets/work-054.webp","shortAudio":"audio/work-054-shortAudio.mp3","audio":"audio/work-054-audio.mp3","video":"","sample":false},{"id":"primary-55","stage":"primary","number":55,"title":"雪原红梅·抗联女战士","school":"尚志市实验小学","artist":"公诚","description":"尚志是英雄之城。我把雪雕像立在抗联纪念碑前：女战士棉帽上红星闪亮，红围巾像雪原上绽放的红梅，象征先辈坚贞不屈的精神。她守望林海雪原，也守着我们今天的幸福生活。","shortText":"尚志市实验小学，公诚同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-055.webp","shortAudio":"audio/work-055-shortAudio.mp3","audio":"audio/work-055-audio.mp3","video":"","sample":false},{"id":"primary-56","stage":"primary","number":56,"title":"雪都迎宾·相约尚志","school":"尚志市实验小学","artist":"姜洺涵","description":"作品以尚志南站为背景，设计大小错落的三位萌娃雪雕形象，人物保留东北花棉袄民俗特色，中间设置放大加高的 “雪都尚志” 立体雪雕大字。用冰雪雪雕形式，展现尚志林海雪原风貌，热情迎接八方游客。","shortText":"尚志市实验小学，姜洺涵同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-056.webp","shortAudio":"audio/work-056-shortAudio.mp3","audio":"audio/work-056-audio.mp3","video":"","sample":false},{"id":"primary-57","stage":"primary","number":57,"title":"石榴籽少年","school":"尚志市实验小学","artist":"程弘泽","description":"本作品以尚志冰雪地域文化为底色，以雪雕孩童为主形象，手捧红星，基座搭配开口露籽的雪雕石榴，寓意各民族如同石榴籽紧紧相依。塑造“石榴籽少年”形象，展现尚志各族少年同心聚力、热爱家乡、向阳成长的精神风貌。","shortText":"尚志市实验小学，程弘泽同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-057.webp","shortAudio":"audio/work-057-shortAudio.mp3","audio":"audio/work-057-audio.mp3","video":"","sample":false},{"id":"primary-58","stage":"primary","number":58,"title":"冰雪校园·逐梦少年","school":"尚志市实验小学","artist":"季若瑶","description":"以尚志市实验小学教学楼为背景，两座精致雪娃相伴而立，底座厚实稳重。女孩持雪花、男孩捧书本，点缀少量亮色，寓意学子在冰雪校园里向阳成长，感受冰雪乐趣，怀揣求知梦想。","shortText":"尚志市实验小学，季若瑶同学。","featured":false,"source":"尚志市实验小学","image":"assets/work-058.webp","shortAudio":"audio/work-058-shortAudio.mp3","audio":"audio/work-058-audio.mp3","video":"","sample":false},{"id":"primary-59","stage":"primary","number":59,"title":"雪宝携手·情满希望","school":"尚志市希望小学","artist":"李宗浩","description":"以尚志市希望小学为背景，一蓝一红两个雪雕娃娃手拉手。蓝帽雪宝背着书包，红帽雪宝坐于雪橇上。红蓝配色，冰雪相伴，寓意同学们团结友爱、携手成长，展现雪都尚志校园冬日风貌，传递向阳向上的少年气息。","shortText":"尚志市希望小学，李宗浩同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-059.webp","shortAudio":"audio/work-059-shortAudio.mp3","audio":"audio/work-059-audio.mp3","video":"","sample":false},{"id":"primary-60","stage":"primary","number":60,"title":"雪都欢迎您","school":"尚志市希望小学","artist":"郑语","description":"以Q版雪人为主体，戴帽围巾、脚踏雪板，立于刻“雪都欢迎您”的雪座，背景取尚志南站，把“雪都”门户化为亲和迎宾形象。造型团块饱满、结构简单，便于雪坯雕刻落地；蓝白晴天色明亮通透，适合站前广场展示。","shortText":"尚志市希望小学，郑语同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-060.webp","shortAudio":"audio/work-060-shortAudio.mp3","audio":"audio/work-060-audio.mp3","video":"","sample":false},{"id":"primary-61","stage":"primary","number":61,"title":"林海雪原・雪雕松鹿","school":"尚志市亚布力林区第二小学","artist":"陈珺睿","description":"林海雪原・雪雕松鹿---创作灵感来自尚志林海雪原的冬日景色。主体雪塑小鹿造型饱满厚重，规避细长脆弱结构，满足雪雕现场制作的要求。 场景搭配成片覆雪松林，缓缓飘落的雪花营造辽阔静谧的雪原氛围。选用治愈绘本插画风格，色调干净素雅，以白雪白、浅冰蓝奠定冰雪基调，鹿角旁的红色丝带作为视觉亮点，配色简约克制。 希望用温柔治愈的画面，展现尚志林海雪原独有的冰雪风貌，传承家乡冰雪文脉，感受雪都大自然宁静纯粹的美。","shortText":"尚志市亚布力林区第二小学，陈珺睿同学。","featured":false,"source":"尚志市亚布力林区第二小学","image":"assets/work-061.webp","shortAudio":"audio/work-061-shortAudio.mp3","audio":"audio/work-061-audio.mp3","video":"","sample":false},{"id":"primary-62","stage":"primary","number":62,"title":"帽儿山雪趣","school":"尚志市希望小学","artist":"陈芊诺","description":"所选尚志地标：帽儿山林海雪原。画面为东北小村庄屋檐挂冰凌，穿红棉袄的娃娃在雪松雾凇前堆雪人，温馨可爱，展现帽儿山冬日童话般的家乡景致。","shortText":"尚志市希望小学，陈芊诺同学。","featured":false,"source":"尚志市希望小学","image":"assets/work-062.webp","shortAudio":"audio/work-062-shortAudio.mp3","audio":"audio/work-062-audio.mp3","video":"","sample":false},{"id":"primary-63","stage":"primary","number":63,"title":"雪冠飞滑","school":"尚志市一面坡镇中心学校","artist":"张倚梦","description":"依托本地帽儿山滑雪资源，以滑雪运动为核心，传递勇敢、活力、热爱冰雪的精神，契合冰雪文化、校园冰雪活动主题。","shortText":"尚志市一面坡镇中心学校，张倚梦同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-063.webp","shortAudio":"audio/work-063-shortAudio.mp3","audio":"audio/work-063-audio.mp3","video":"","sample":false},{"id":"primary-64","stage":"primary","number":64,"title":"雪韵英雄汇","school":"尚志市一面坡镇中心学校","artist":"窦靖涵","description":"赛道一：地标为尚志市亚布力滑雪度假区，打造圆润敦实的卡通雪雕主形象，呼应“英雄之城、雪都尚志”。雪雕采用白雪白、浅冰蓝主色，以红星、红围巾点缀红色底蕴，整体结构粗壮稳定，减少细长易断裂构件，便于现场雕刻落地。","shortText":"尚志市一面坡镇中心学校，窦靖涵同学。","featured":false,"source":"尚志市一面坡镇中心学校","image":"assets/work-064.webp","shortAudio":"audio/work-064-shortAudio.mp3","audio":"audio/work-064-audio.mp3","video":"","sample":false},{"id":"primary-65","stage":"primary","number":65,"title":"智慧雪都 传承冰雪文脉","school":"尚志市苇河林区小学","artist":"韩欣月","description":"结合尚志红色冰雪特色，以持雪板、捧雪花的萌趣雪人为主形象，融合尚志红军纪念碑与林海雪原雪景，呼应“智绘雪都·传承冰雪文脉”主题，兼顾童真趣味与家乡红色冰雪底蕴。","shortText":"尚志市苇河林区小学，韩欣月同学。","featured":false,"source":"尚志市苇河林区小学","image":"assets/work-065.webp","shortAudio":"audio/work-065-shortAudio.mp3","audio":"audio/work-065-audio.mp3","video":"","sample":false},{"id":"primary-66","stage":"primary","number":66,"title":"雪都飞驰","school":"尚志市尚义小学","artist":"马文萱","description":"以亚布力滑雪度假区雪道为背景：冰雪卡通少年踩红色单板俯身飞驰，板尾扬起雪雾，红色吊厢缆车沿索道上行，远处锅盔山、山脚木屋与雾凇林；动感画面展现雪都尚志的冰雪活力，白雪白、浅冰蓝主色，点缀正红。","shortText":"尚志市尚义小学，马文萱同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-066.webp","shortAudio":"audio/work-066-shortAudio.mp3","audio":"audio/work-066-audio.mp3","video":"","sample":false},{"id":"primary-67","stage":"primary","number":67,"title":"赵尚志雕像·英雄城的冬日","school":"黑龙江省尚志市尚义小学","artist":"刘乐扬","description":"作品兼顾对英雄的敬意与尚志冬日独有的浪漫。场景是赵尚志将军骑马雕像，坐落于尚志市转盘道中心位置。背景是尚志城区楼房，路灯与落雪的松树。前景三座雪人雪雕，错落排布。英雄雕像伫立在风雪中，憨态雪人相伴身前。象征英雄之城代代延续寒冷冬日里，有烟火暖意，有少年童心，也永远不忘英雄。","shortText":"黑龙江省尚志市尚义小学，刘乐扬同学。","featured":false,"source":"黑龙江省尚志市尚义小学","image":"assets/work-067.webp","shortAudio":"audio/work-067-shortAudio.mp3","audio":"audio/work-067-audio.mp3","video":"","sample":false},{"id":"primary-68","stage":"primary","number":68,"title":"雪都少年","school":"尚志市尚义小学","artist":"孟繁竣","description":"地标选尚志抗联纪念碑。卡通少年戴红星绒帽、红围巾，在雪地里仰望碑身，脚下是雪、身后是雪松。让“仰望”变成孩子看得懂的动作，红色记忆与冰雪家乡在同一画面里相遇，亲切而不失庄重。","shortText":"尚志市尚义小学，孟繁竣同学。","featured":false,"source":"尚志市尚义小学","image":"assets/work-068.webp","shortAudio":"audio/work-068-shortAudio.mp3","audio":"audio/work-068-audio.mp3","video":"","sample":false},{"id":"middle-01","stage":"middle","number":1,"title":"帽儿雪童・情耀雪都尚志","school":"尚志市逸夫学校","artist":"刘炳昊","description":"地标：帽儿山、林海雪原。以两地为背景，塑造两个带雪塑切削纹理的可爱雪雕孩童，搭配 “雪都尚志” 标识，展现尚志冰雪风光，抒发对家乡冬日的喜爱。","shortText":"尚志市逸夫学校，刘炳昊同学。作品《帽儿雪童・情耀雪都尚志》。请留意两个雪童身上的切削纹理。它们站在帽儿山和林海雪原前，把熟悉的家乡风景和雪雕放在了一起。","featured":true,"source":"尚志市逸夫学校","image":"assets/work-069.webp","shortAudio":"audio/work-069-shortAudio.mp3","audio":"audio/work-069-audio.mp3","video":"","sample":false},{"id":"middle-02","stage":"middle","number":2,"title":"雪塑英魂，林海薪火","school":"石头河子学校","artist":"白玉萱","description":"作品以尚志红色文化与冰雪文旅为核心，塑造敦实可爱、便于实地制作的抗联小战士雪雕。将红色精神、林海雪原风光与东北冰雪民俗融合，氛围庄重温暖，以少年形象寓意抗联薪火代代相传，打造雪都尚志特色红色冰雪视觉。","shortText":"石头河子学校，白玉萱同学。","featured":false,"source":"石头河子学校","image":"assets/work-070.webp","shortAudio":"audio/work-070-shortAudio.mp3","audio":"audio/work-070-audio.mp3","video":"","sample":false},{"id":"middle-03","stage":"middle","number":3,"title":"雪原小哨兵","school":"尚志市逸夫学校","artist":"李艾琳","description":"以雪雕形式塑造头戴棉帽、肩扛步枪的小抗联战士形象，伫立城市广场，传承红色基因，致敬抗联英雄精神。","shortText":"尚志市逸夫学校，李艾琳同学。","featured":false,"source":"尚志市逸夫学校","image":"assets/work-071.webp","shortAudio":"audio/work-071-shortAudio.mp3","audio":"audio/work-071-audio.mp3","video":"","sample":false},{"id":"middle-04","stage":"middle","number":4,"title":"寒莓寄志","school":"尚志市苇河镇中学","artist":"崔傲涵","description":"本作品以亚布力西站为背景，塑造一对迎宾雪人。融入红树莓、蓝莓、黑木耳等尚志本土物产，以滑雪板、雪花呼应雪都与亚布力滑雪产业；红围巾承载红色精神传承。造型圆润敦实，展现英雄之城、冰雪尚志热情迎客的风貌。","shortText":"尚志市苇河镇中学，崔傲涵同学。","featured":false,"source":"尚志市苇河镇中学","image":"assets/work-072.webp","shortAudio":"audio/work-072-shortAudio.mp3","audio":"audio/work-072-audio.mp3","video":"","sample":false},{"id":"middle-05","stage":"middle","number":5,"title":"雪都红韵·致敬英魂","school":"尚志市田家炳中学","artist":"都欣宜","description":"作品以尚志红色抗联文化与林海雪原为背景，塑造一位头戴红星棉帽、系着红围巾的Q版雪雕少年，在纪念碑前庄严敬礼。用圆润可爱的雪雕语言承载红色记忆，让英雄精神在冰雪中温暖传递，展现雪都尚志的红色底蕴与冬日魅力。","shortText":"尚志市田家炳中学，都欣宜同学。","featured":false,"source":"尚志市田家炳中学","image":"assets/work-073.webp","shortAudio":"audio/work-073-shortAudio.mp3","audio":"audio/work-073-audio.mp3","video":"","sample":false},{"id":"middle-06","stage":"middle","number":6,"title":"雪都小兵 尚志红韵","school":"尚志市老街基学校","artist":"郑涛","description":"作品以尚志冰雪文化和红色抗联文化为核心，设计了一个可爱的“雪都小兵”形象：雪人头戴带红色五角星的棉帽，身穿抗联风格冬装，挥手致意，既体现尚志作为冰雪城市的地域特色，也传承赵尚志等革命先辈的红色精神。作品整体造型温暖、亲切、有家乡辨识度，适合作为尚志冰雪文化主题形象。","shortText":"尚志市老街基学校，郑涛同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-074.webp","shortAudio":"audio/work-074-shortAudio.mp3","audio":"audio/work-074-audio.mp3","video":"","sample":false},{"id":"middle-07","stage":"middle","number":7,"title":"雪娃迎客·亚布力西站","school":"尚志市老街基学校","artist":"郭明睿","description":"我选的地标是亚布力西站。画面里两个雪娃并肩滑雪：戴虎头帽的虎娃有东北虎的劲头，代表英雄之城；熊猫娃穿竹叶雪服，看着喜庆。底座刻着\"中国亚布力\"，背景是高铁站。雪白配天蓝，干净亮眼，想表现亚布力冰雪好玩、热情好客","shortText":"尚志市老街基学校，郭明睿同学。","featured":false,"source":"尚志市老街基学校","image":"assets/work-075.webp","shortAudio":"audio/work-075-shortAudio.mp3","audio":"audio/work-075-audio.mp3","video":"","sample":false},{"id":"middle-08","stage":"middle","number":8,"title":"抗联小英雄","school":"尚志市乌吉密学校","artist":"柳松","description":"取自尚志、抗联，用可爱卡通的方式传承东北抗联精神，降低红色题材的厚重感，老少皆宜，适合亲子打卡。大头 Q 版比例，圆润雪质造型，保留雪雕原生颗粒质感；头戴带红五星的抗联棉帽，红围巾呼应红色血脉，双手持小红旗，表情温和治愈。四分之三侧视角，造型饱满，肚子轮廓简洁流畅，没有复杂细碎结构，方便雪雕师傅堆雪雕刻，落地施工难度低。背景融入尚志地标剪影 —— 珠河抗日游击队纪念碑、尚志碑林、飞马雕塑、暴风骤雨纪念馆，把尚志本地红色地标全部收纳，强化城市专属感。底座内嵌暖光，傍晚氛围感强，适合冰雪夜景拍摄。","shortText":"尚志市乌吉密学校，柳松同学。","featured":false,"source":"尚志市乌吉密学校","image":"assets/work-076.webp","shortAudio":"audio/work-076-shortAudio.mp3","audio":"audio/work-076-audio.mp3","video":"","sample":false},{"id":"middle-09","stage":"middle","number":9,"title":"林海雪都","school":"石头河子学校","artist":"郭霈霖","description":"石头河子学校 郭霈霖《林海雪都》：选取林海雪原为地标，三名戴红星棉帽、系红领巾的小红军雪雕占主位，冰晶火炬柱、蒸汽火车与滑雪少年作远景，寄意英雄之城今日安宁；主色雪白冰蓝，命令词见下栏。","shortText":"石头河子学校，郭霈霖同学。","featured":false,"source":"石头河子学校","image":"assets/work-077.webp","shortAudio":"audio/work-077-shortAudio.mp3","audio":"audio/work-077-audio.mp3","video":"","sample":false},{"id":"middle-10","stage":"middle","number":10,"title":"雪塑尚志·林海雪原情","school":"尚志市希望中学","artist":"孙子涵","description":"尚志林海雪原背景。雪雕展现抗联战士与女青年，冰拱门挂滑雪板，融合红色抗联与冰雪运动。","shortText":"尚志市希望中学，孙子涵同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-078.webp","shortAudio":"audio/work-078-shortAudio.mp3","audio":"audio/work-078-audio.mp3","video":"","sample":false},{"id":"middle-11","stage":"middle","number":11,"title":"冰雪少年——逐雪","school":"尚志市希望中学","artist":"赵俊雅","description":"地标：亚布力滑雪旅游度假区，滑雪雪雕萌趣灵动，展现尚志冰雪魅力。","shortText":"尚志市希望中学，赵俊雅同学。作品《冰雪少年——逐雪》。这位冰雪少年在亚布力雪道上滑行。作者把雪雕做成滑雪中的姿势，让静止的作品有了动感。","featured":true,"source":"尚志市希望中学","image":"assets/work-079.webp","shortAudio":"audio/work-079-shortAudio.mp3","audio":"audio/work-079-audio.mp3","video":"","sample":false},{"id":"middle-12","stage":"middle","number":12,"title":"庆祝中国共产党成立 105 周年雪塑设计","school":"尚志市希望中学","artist":"杨起航","description":"赛道一：该作品选择的尚志地标建筑为尚志南站。今年是中国共产党成立 105 周年，画面右侧的五角星代表中国共产党，梅花表示我党在近代中国的“严寒 ”之中，仍凌寒盛开，冲破黑暗，无畏绽放。左侧是两名带着红领巾的少先队员，向党敬","shortText":"尚志市希望中学，杨起航同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-080.webp","shortAudio":"audio/work-080-shortAudio.mp3","audio":"audio/work-080-audio.mp3","video":"","sample":false},{"id":"middle-13","stage":"middle","number":13,"title":"庆祝长征胜利 90 周年雪塑设计","school":"尚志市希望中学","artist":"张春泽","description":"赛道一：本作品以 “长征胜利 90 周年 ” 为主题，融合雪山、红旗、人物群雕与纪念文字，展现红军不畏艰难、团结奋进的精神。雪面洁白庄重，红旗昂扬醒目，人物群雕坚毅有力，结合尚志南站城市地标，让红色历史与冰雪艺术自然融合，形成具有纪念意义和地域特色的冬日红色文化景观。","shortText":"尚志市希望中学，张春泽同学。","featured":false,"source":"尚志市希望中学","image":"assets/work-081.webp","shortAudio":"audio/work-081-shortAudio.mp3","audio":"audio/work-081-audio.mp3","video":"","sample":false},{"id":"middle-14","stage":"middle","number":14,"title":"单板雪娃","school":"尚志市石头河子学校","artist":"李浩宇","description":"本作品以亚布力滑雪度假区为创作载体，塑造一名单板滑雪雪人形象，身后搭配一体雪雕靠背。融入红星绒帽、红围巾、滑雪镜等冰雪运动元素，结合雪道、缆车山林背景，将林海雪原风光与滑雪运动相融，展现亚布力滑雪度假区冰雪文旅特色，传递活力热情的迎宾氛围。","shortText":"尚志市石头河子学校，李浩宇同学。","featured":false,"source":"尚志市石头河子学校","image":"assets/work-082.webp","shortAudio":"audio/work-082-shortAudio.mp3","audio":"audio/work-082-audio.mp3","video":"","sample":false},{"id":"middle-15","stage":"middle","number":15,"title":"喜迎八方来客","school":"尚志市朝鲜族中学","artist":"李玹知","description":"尚志南站：这张作品紧扣尚志城市名片，融合红色底蕴、林海雪原、东北林区鹿文化、高铁门户形象，雪雕小鹿，鹿是张广才岭林区原生动物，代表尚志林海雪原生态；小鹿抬手挥手，热情迎客，寓意尚志欢迎八方来客","shortText":"尚志市朝鲜族中学，李玹知同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-083.webp","shortAudio":"audio/work-083-shortAudio.mp3","audio":"audio/work-083-audio.mp3","video":"","sample":false},{"id":"middle-16","stage":"middle","number":16,"title":"雪都迎宾员•志宝","school":"帽儿山中学","artist":"刘子达","description":"赛道一：形象定位：尚志南站是中式风格、庄重肃穆的英雄城市门户。这一款把卡通形象设定为戴着列车员帽的雪人迎宾员，突出“到达尚志的第一眼温暖”。","shortText":"帽儿山中学，刘子达同学。","featured":false,"source":"帽儿山中学","image":"assets/work-084.webp","shortAudio":"audio/work-084-shortAudio.mp3","audio":"audio/work-084-audio.mp3","video":"","sample":false},{"id":"middle-17","stage":"middle","number":17,"title":"雪上飞驰","school":"尚志市石头河子学校","artist":"齐文萱","description":"作品以亚布力滑雪度假区为依托，塑造雪人驾乘雪地摩托的雪雕形象，雪人佩戴红星绒帽、红围巾，动感十足，背景配有雪道、缆车与木屋，将林区风光、冰雪运动融为一体，展现雪原驰骋的活力，彰显亚布力冰雪魅力。","shortText":"尚志市石头河子学校，齐文萱同学。","featured":false,"source":"尚志市石头河子学校","image":"assets/work-085.webp","shortAudio":"audio/work-085-shortAudio.mp3","audio":"audio/work-085-audio.mp3","video":"","sample":false},{"id":"middle-18","stage":"middle","number":18,"title":"雪伴少年，“鹿”遇尚志","school":"尚志市逸夫中学","artist":"曹齐蕊","description":"选取尚志林海雪原为地标，画面塑造头戴红星棉帽的少年与小鹿相伴的雪雕。红星致敬红色英雄文化，小鹿代表林海生机，冰雪雪雕融合北国风光，展现雪都尚志的红色底蕴与冰雪魅力。","shortText":"尚志市逸夫中学，曹齐蕊同学。作品《雪伴少年，“鹿”遇尚志》。戴红星棉帽的少年和一只小鹿站在一起。红星让人想起英雄，小鹿让这片雪原有了生气。","featured":true,"source":"尚志市逸夫中学","image":"assets/work-086.webp","shortAudio":"audio/work-086-shortAudio.mp3","audio":"audio/work-086-audio.mp3","video":"","sample":false},{"id":"middle-19","stage":"middle","number":19,"title":"雪都虎娃·林海迎春","school":"尚志市田家炳中学","artist":"宋淏钰","description":"以林海雪原东北虎为原型，圆头短肢、坐姿一体成型，敦实憨笑，取虎虎生威又喜庆之意。分层堆雪，基座、身躯、头部逐层收分，无悬空细杆与薄片，便于夯实雕刻；红围巾、红星、灯笼点到即止，白雪白为主，正红提气。","shortText":"尚志市田家炳中学，宋淏钰同学。","featured":false,"source":"尚志市田家炳中学","image":"assets/work-087.webp","shortAudio":"audio/work-087-shortAudio.mp3","audio":"audio/work-087-audio.mp3","video":"","sample":false},{"id":"middle-20","stage":"middle","number":20,"title":"雪韵亚布力，萌熊迎宾客","school":"尚志市朝鲜族中学","artist":"赵乙童","description":"以亚布力滑雪场为背景，熊猫雪雕托举冰花，底座刻 “冰雪亚布力”，尽显尚志冰雪风情。","shortText":"尚志市朝鲜族中学，赵乙童同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-088.webp","shortAudio":"audio/work-088-shortAudio.mp3","audio":"audio/work-088-audio.mp3","video":"","sample":false},{"id":"high-01","stage":"high","number":1,"title":"冰雪逐梦，魅力亚布力","school":"尚志市亚布力林区中学","artist":"王恩哲","description":"以国宝熊猫化身滑雪运动员为主角，身着东北花棉袄、围红绸，动感滑行于亚布力雪道。背景呈现缆车、雪场与林海雪原，配\"中国的达沃斯，世界的亚布力\"主题字，融合冰雪运动与地域文化，传递活力开放的亚布力形象。","shortText":"尚志市亚布力林区中学，王恩哲同学。作品《冰雪逐梦，魅力亚布力》。这只穿东北花棉袄的熊猫是滑雪运动员。看它身后的缆车和林海，整幅作品都在讲亚布力的冬天。","featured":true,"source":"尚志市亚布力林区中学","image":"assets/work-089.webp","shortAudio":"audio/work-089-shortAudio.mp3","audio":"audio/work-089-audio.mp3","video":"","sample":false},{"id":"high-02","stage":"high","number":2,"title":"雪都尚志喜迎宾朋","school":"尚志市苇河林区中学","artist":"佀宇金","description":"本作品设于尚志南站站前广场，塑造三个可爱雪雕 IP 形象，融入红星、锦鲤、松鼠等元素，传承红色精神，兼具冰雪童趣，喜迎八方游客，展现红城尚志冬日风采。","shortText":"尚志市苇河林区中学，佀宇金同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-090.webp","shortAudio":"audio/work-090-shortAudio.mp3","audio":"audio/work-090-audio.mp3","video":"","sample":false},{"id":"high-03","stage":"high","number":3,"title":"赤雪逐光","school":"尚志市职业技术教育中心学校","artist":"刘博","description":"以亚布力滑雪度假区为背景，双少年滑雪雪雕，红旗、书卷、雪山、雪花浮雕相伴，青春学子携手，以冰雪为载体传承红色信仰。","shortText":"尚志市职业技术教育中心学校，刘博同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-091.webp","shortAudio":"audio/work-091-shortAudio.mp3","audio":"audio/work-091-audio.mp3","video":"","sample":false},{"id":"high-04","stage":"high","number":4,"title":"雪都美景","school":"尚志市朝鲜族中学","artist":"宋佳琪","description":"以尚志蚂蚁河畔为创作点展示家乡冬季里的美，冰雪的世界。","shortText":"尚志市朝鲜族中学，宋佳琪同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-092.webp","shortAudio":"audio/work-092-shortAudio.mp3","audio":"audio/work-092-audio.mp3","video":"","sample":false},{"id":"high-05","stage":"high","number":5,"title":"雪落南站·尚志等你来","school":"尚志市苇河林区中学","artist":"李阳","description":"作品设计于尚志南站广场，拱门雪雕前男娃持糖葫芦、女娃捧雪花招手，旁置行李箱寓意迎客到站，右下卧雪雕东北虎；拱门浮雕白桦、松枝、火炬，拱顶红星点缀，传承红色抗联精神，展现雪都尚志温情，喜迎八方来客。","shortText":"尚志市苇河林区中学，李阳同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-093.webp","shortAudio":"audio/work-093-shortAudio.mp3","audio":"audio/work-093-audio.mp3","video":"","sample":false},{"id":"high-06","stage":"high","number":6,"title":"松雪寄怀，致敬尚志","school":"尚志市职业技术教育中心学校","artist":"武浩洋","description":"本作品还原赵尚志将军骑马铜像，保留地标庄重肃穆的整体气质；铜像与石基覆有薄雪，贴合尚志北国冬日冰雪特色。雪雕精灵形象，深度呼应尚志林区地域特色与红色文化底蕴，神情安静崇敬，表达对革命先烈的缅怀与致敬。","shortText":"尚志市职业技术教育中心学校，武浩洋同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-094.webp","shortAudio":"audio/work-094-shortAudio.mp3","audio":"audio/work-094-audio.mp3","video":"","sample":false},{"id":"high-07","stage":"high","number":7,"title":"雪铸英魂 红耀尚志","school":"尚志市职业技术教育中心学校","artist":"潘奕臣","description":"以尚志政府主楼为背景，雪雕塑造小红军、骏马、雄鹰与抗联浮雕，融红色风骨与冰雪艺术，致敬抗联英雄。","shortText":"尚志市职业技术教育中心学校，潘奕臣同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-095.webp","shortAudio":"audio/work-095-shortAudio.mp3","audio":"audio/work-095-audio.mp3","video":"","sample":false},{"id":"high-08","stage":"high","number":8,"title":"东北抗联精神","school":"尚志市苇河林区中学","artist":"闫婷婷","description":"以尚志骑马英雄雕像为背景，漫天飞雪，前景塑造抗联战士雪雕，雪块上雕刻红色大字“东北抗联精神”，冰雪氛围感浓厚，致敬东北抗联艰苦卓绝的奋斗岁月。","shortText":"尚志市苇河林区中学，闫婷婷同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-096.webp","shortAudio":"audio/work-096-shortAudio.mp3","audio":"audio/work-096-audio.mp3","video":"","sample":false},{"id":"high-09","stage":"high","number":9,"title":"雪韵帽儿山童趣乐园","school":"尚志市苇河林区中学","artist":"王炳暄","description":"以尚志帽儿山为背景，塑造冰雪孩童卡通雪雕。展现少年在帽儿山冬日山林游玩的场景，体现尚志山林冰雪风光，感受家乡山林雪景魅力，营造欢乐的雪都氛围。","shortText":"尚志市苇河林区中学，王炳暄同学。","featured":false,"source":"尚志市苇河林区中学","image":"assets/work-097.webp","shortAudio":"audio/work-097-shortAudio.mp3","audio":"audio/work-097-audio.mp3","video":"","sample":false},{"id":"high-10","stage":"high","number":10,"title":"尚小虎","school":"尚志市职业技术教育中心学校","artist":"陈秋旭","description":"本作品以雪雕质感的滑雪萌娃为核心形象，立足家乡尚志，将东北冰雪文化与红色抗联底蕴相融。借灵动可爱的雪塑造型，展现亚布力滑雪场、林海雪原的冰雪风情，在趣味冰雪运动中融入红色文化传承，以雪为媒宣传家乡，让游客感受北国冰雪魅力与厚重红色基因，实现文旅融合、以雪传情。","shortText":"尚志市职业技术教育中心学校，陈秋旭同学。","featured":false,"source":"尚志市职业技术教育中心学校","image":"assets/work-098.webp","shortAudio":"audio/work-098-shortAudio.mp3","audio":"audio/work-098-audio.mp3","video":"","sample":false},{"id":"high-11","stage":"high","number":11,"title":"雪夜马灯","school":"尚志市朝鲜族中学","artist":"鲍子轩","description":"林海雪原-雪夜马灯： 雪夜村口，东北娃娃踮脚，把一盏马灯挂上雪雕白马的鞍旁。","shortText":"尚志市朝鲜族中学，鲍子轩同学。作品《雪夜马灯》。这幅作品只抓住了一个小动作，孩子踮起脚，把马灯挂到雪雕白马的鞍旁。雪夜里的一点灯光，让这一幕显得格外温暖。","featured":true,"source":"尚志市朝鲜族中学","image":"assets/work-099.webp","shortAudio":"audio/work-099-shortAudio.mp3","audio":"audio/work-099-audio.mp3","video":"","sample":false},{"id":"high-12","stage":"high","number":12,"title":"雪原铸碑","school":"尚志市朝鲜族中学","artist":"王浩","description":"林海雪原上，东北少年踩着雪堆，用雪凿为高大的雪雕纪念碑修出碑顶红星，让英雄之城的记忆继续生长。","shortText":"尚志市朝鲜族中学，王浩同学。","featured":false,"source":"尚志市朝鲜族中学","image":"assets/work-100.webp","shortAudio":"audio/work-100-shortAudio.mp3","audio":"audio/work-100-audio.mp3","video":"","sample":false}],"entranceGreeting":{"text":"大家好，我是雪童。欢迎来到雪光画廊，参观第一期“智绘雪都，传承冰雪文脉”人工智能设计大赛学生获奖作品。","audio":"audio/entrance-greeting.mp3"},"viewerMode":true}</script>
+  <script id="winter-assets" type="application/json">{}</script>
+  <script id="guide-model" type="application/octet-stream"></script>
+  <script id="robot-guide-model" type="application/octet-stream"></script>
   <script id="snow-child-model" type="application/octet-stream" data-src="assets/snow-child-model.glb"></script>
   <script>
 /**
@@ -4016,9 +4191,7 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
 
 
 </script>
-  <script>
-window.gallerySampleAudio = {"0":"audio/sample-0.wav","1":"audio/sample-1.wav","2":"audio/sample-2.wav","welcome":"audio/sample-welcome.wav"};
-</script>
+  
   <script>
 "use strict";
 
@@ -4225,6 +4398,17 @@ const GALLERY_TEMPLATES = Object.freeze({
       light: 0xffdba4,
     }),
   }),
+  classical: Object.freeze({
+    id: "classical",
+    name: "典雅蓝金",
+    colors: Object.freeze({
+      wall: 0x5a6f82, display: 0x8293a0, rearWall: 0x667b8c, backWall: 0x44596c,
+      base: 0x43372c, stone: 0x9d9a92, seam: 0x706b62, passage: 0x856b52,
+      passageSeam: 0x67523f, threshold: 0xc8a66a, passageWall: 0x52677b,
+      cap: 0xe8d6b0, roof: 0xf6f4ee, metal: 0xc9a766, bronze: 0xd2b574,
+      light: 0xfff4dc, oakFloor: 0x9c7955, marble: 0xaaa9a2, wainscot: 0x465b70,
+    }),
+  }),
 });
 
 function getGalleryTemplate(id) {
@@ -4269,25 +4453,34 @@ document.documentElement.classList.toggle("mobile-mode", isMobileViewport);
 const galleryTemplate = getGalleryTemplate(galleryCatalog.template);
 scene.userData.template = galleryTemplate.id;
 document.documentElement.dataset.galleryTemplate = galleryTemplate.id;
-scene.background = new THREE.Color(galleryTemplate.id === "documentary" ? 0x111011 : 0x9fb5c6);
-scene.fog = new THREE.Fog(galleryTemplate.id === "documentary" ? 0x171415 : 0x9fb5c6, 34, 94);
+document.documentElement.dataset.viewerMode = String(Boolean(galleryCatalog.viewerMode));
+const classicalTemplate = galleryTemplate.id === "classical";
+const classicalHallHeight = 4.8;
+scene.background = new THREE.Color(galleryTemplate.id === "documentary" ? 0x111011 : classicalTemplate ? 0x7b8b99 : 0x9fb5c6);
+scene.fog = new THREE.Fog(galleryTemplate.id === "documentary" ? 0x171415 : classicalTemplate ? 0x7b8b99 : 0x9fb5c6, 34, 94);
 const camera = new THREE.PerspectiveCamera(isMobileViewport ? 72 : 64, innerWidth / innerHeight, .065, 150);
 const groupedExhibition = galleryCatalog.layout === "stages";
 const exhibitionHalls = groupedExhibition ? plannedHalls(galleryCatalog.works) : [];
+if (classicalTemplate) {
+  for (const hall of exhibitionHalls) hall.label = hall.label.replace(/展区$/, "");
+}
 const entryCamera = new THREE.Vector3(-.50, 1.61, groupedExhibition ? 10 : 10.28);
 camera.position.copy(entryCamera);
 camera.rotation.order = "YXZ";
 
 let renderer;
 let has3D = true;
+let rendererInitializationError = "";
 try {
   // 移动端关闭抗锯齿、使用默认功耗策略，避免低端 GPU 显存/带宽不足
   renderer = new THREE.WebGLRenderer({
     antialias: !isMobileViewport,
     powerPreference: isMobileViewport ? "default" : "high-performance"
   });
-} catch {
+} catch (error) {
   has3D = false;
+  rendererInitializationError = error?.message || String(error);
+  console.error("WebGL renderer initialization failed:", error);
   renderer = { domElement: document.createElement("canvas"), setSize() {}, setPixelRatio() {} };
 }
 renderer.setPixelRatio(mobilePixelRatio);
@@ -4317,13 +4510,18 @@ const pictureLights = [];
 const ambientPracticals = new THREE.Group();
 scene.add(ambientPracticals);
 const gallerySky = new THREE.HemisphereLight(
-  galleryTemplate.id === "documentary" ? 0xffe7cf : 0xf4f7ff,
-  galleryTemplate.id === "documentary" ? 0x392525 : 0x9a8e81,
-  .60,
+  galleryTemplate.id === "documentary" ? 0xffe7cf : classicalTemplate ? 0xfff5e5 : 0xf4f7ff,
+  galleryTemplate.id === "documentary" ? 0x392525 : classicalTemplate ? 0x665c50 : 0x9a8e81,
+  classicalTemplate ? .88 : .60,
 );
-scene.add(gallerySky, new THREE.AmbientLight(galleryTemplate.id === "documentary" ? 0xe8c5a2 : 0xf1f2ef, .09));
+scene.add(gallerySky, new THREE.AmbientLight(galleryTemplate.id === "documentary" ? 0xe8c5a2 : classicalTemplate ? 0xfff5e5 : 0xf1f2ef,
+  classicalTemplate ? .30 : .09));
 
 const architectureMaterials = {};
+const marbleFloorMeshes = [];
+let marbleReflectionCamera = null;
+let marbleReflectionLastPosition = null;
+let marbleReflectionLastUpdate = 0;
 const hallBack = groupedExhibition ? Math.min(...exhibitionHalls.map(hall => hall.minZ))
   : -11 - 5 * Math.max(0, Math.ceil((galleryCatalog.works.length - 11) / 4));
 const lobby = { minX: -5, maxX: 5, minZ: 4, maxZ: 11, label: "序厅 · 初雪" };
@@ -4447,13 +4645,106 @@ function mineralMaps() {
   return { map, bumpMap, plasterMap, roughnessMap };
 }
 
+function marbleSlabTexture() {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#dcd9d1";
+  ctx.fillRect(0, 0, size, size);
+
+  for (const [x, y, radius] of [[80, 88, 215], [412, 208, 185], [176, 425, 200]]) {
+    const cloud = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    cloud.addColorStop(0, "rgba(255,253,246,.70)");
+    cloud.addColorStop(1, "rgba(255,253,246,0)");
+    ctx.fillStyle = cloud;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (const [index, offset] of [-208, -36, 84, 215, 388, 544].entries()) {
+    const curve = x => offset + x * .46 + Math.sin(x * .014 + index * 2.1) * 30
+      + Math.sin(x * .044 + index) * 9 + Math.sin(x * .093) * 2.5;
+    ctx.beginPath();
+    for (let x = -32; x < size + 32; x += 4) ctx.lineTo(x, curve(x));
+    for (const [width, color] of [
+      [44, "rgba(154,154,151,.12)"],
+      [23, "rgba(143,146,147,.18)"],
+      [8, "rgba(122,128,131,.30)"],
+      [2.6, "rgba(105,114,119,.32)"],
+    ]) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+    const start = 70 + (index % 3) * 118;
+    ctx.beginPath();
+    for (let x = start; x < start + 168; x += 4) {
+      const distance = x - start;
+      ctx.lineTo(x, curve(x) - distance * .36 + Math.sin(distance * .074) * 4);
+    }
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(113,121,124,.28)";
+    ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.encoding = THREE.sRGBEncoding;
+  map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return map;
+}
+
 function prepareMaterials() {
   const colors = galleryTemplate.colors;
-  const snow = winterTexture("snow", true);
+  const snow = classicalTemplate && groupedExhibition ? null : winterTexture("snow", true);
   const oak = oakTexture();
   const { map, bumpMap, plasterMap, roughnessMap } = mineralMaps();
   const plaster = { map: plasterMap, bumpMap, bumpScale: .002, roughness: .95 };
   const stone = { map, bumpMap, roughnessMap, vertexColors: true, roughness: .94 };
+  const marbleCanvas = document.createElement("canvas");
+  marbleCanvas.width = marbleCanvas.height = 512;
+  const marbleContext = marbleCanvas.getContext("2d");
+  const marblePixels = marbleContext.createImageData(512, 512);
+  let marbleSeed = 1807;
+  const marbleRandom = () => {
+    marbleSeed = (marbleSeed * 1664525 + 1013904223) >>> 0;
+    return marbleSeed / 4294967296;
+  };
+  for (let pixel = 0; pixel < marblePixels.data.length; pixel += 4) {
+    const grain = (marbleRandom() - .5) * 7;
+    marblePixels.data[pixel] = 205 + grain;
+    marblePixels.data[pixel + 1] = 204 + grain;
+    marblePixels.data[pixel + 2] = 198 + grain;
+    marblePixels.data[pixel + 3] = 255;
+  }
+  marbleContext.putImageData(marblePixels, 0, 0);
+  for (let vein = 0; vein < 13; vein++) {
+    marbleContext.beginPath();
+    const startY = vein * 43 + 18;
+    marbleContext.moveTo(-14, startY);
+    for (let x = 0; x <= 540; x += 5) {
+      const y = startY + Math.sin(x * .012 + vein * 1.7) * 8
+        + Math.sin(x * .037 + vein * 2.4) * 3.2 + Math.sin(x * .11 + vein) * .9;
+      marbleContext.lineTo(x - 14, y);
+    }
+    marbleContext.strokeStyle = vein % 3 ? "rgba(248,247,241,.38)" : "rgba(111,116,119,.14)";
+    marbleContext.lineWidth = vein % 3 ? .55 + marbleRandom() * .45 : .45;
+    marbleContext.stroke();
+    if (vein % 3 === 0) {
+      marbleContext.strokeStyle = "rgba(255,255,250,.25)";
+      marbleContext.lineWidth = .45;
+      marbleContext.beginPath();
+      marbleContext.moveTo(176, startY + 1);
+      marbleContext.lineTo(190, startY - 4);
+      marbleContext.lineTo(202, startY - 12);
+      marbleContext.lineTo(218, startY - 15);
+      marbleContext.stroke();
+    }
+  }
+  const marbleMap = new THREE.CanvasTexture(marbleCanvas);
+  marbleMap.wrapS = marbleMap.wrapT = THREE.RepeatWrapping;
+  marbleMap.encoding = THREE.sRGBEncoding;
+  marbleMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   Object.assign(architectureMaterials, {
     wall: solid(colors.wall, plaster),
     display: solid(colors.display, plaster),
@@ -4468,13 +4759,20 @@ function prepareMaterials() {
     passageSeam: solid(colors.passageSeam),
     threshold: solid(colors.threshold, { roughness: .72, metalness: .12 }),
     passageWall: solid(colors.passageWall),
-    cap: solid(colors.cap, { map: oak, roughness: .72 }),
+    cap: solid(colors.cap, { ...(classicalTemplate ? {} : { map: oak }), roughness: .72 }),
     soffitJoint: solid(0x453c32),
     roof: solid(colors.roof, { roughness: .53, metalness: .26 }),
     metal: solid(colors.metal, { roughness: .53, metalness: .24 }),
     bronze: solid(colors.bronze, { roughness: .42, metalness: .23 }),
     timber: solid(0xa9865c, { map: oak, roughness: .67 }),
-    skylight: basic(0xe0f1ff, { side: THREE.DoubleSide, toneMapped: false }),
+    oakFloor: solid(colors.oakFloor || 0x9c7955, { map: oak, roughness: .61 }),
+    marble: solid(colors.marble || 0xa6a7a6, { map: marbleMap, roughness: .42 }),
+    marbleFloor: new THREE.MeshPhysicalMaterial({ color: 0xd2cfc8, map: classicalTemplate ? marbleSlabTexture() : null,
+      roughness: .30, metalness: .02, clearcoat: .18, clearcoatRoughness: .32,
+      envMapIntensity: 1.35 }),
+    marbleGrout: solid(0xb3b1aa, { roughness: .58 }),
+    skylight: basic(classicalTemplate ? new THREE.Color(0xfffaee).convertSRGBToLinear() : 0xe0f1ff,
+      { side: THREE.DoubleSide, toneMapped: false }),
     light: basic(colors.light, { toneMapped: false }),
     ice: solid(galleryTemplate.id === "documentary" ? 0x783b2c : 0x6ca4bd,
       { emissive: galleryTemplate.id === "documentary" ? 0x4b2119 : 0x264d63, emissiveIntensity: .28, roughness: .45 }),
@@ -4482,6 +4780,26 @@ function prepareMaterials() {
     frame: solid(0x31383a, { roughness: .62 }),
     mat: basic(0xebe4d5, { toneMapped: false }),
   });
+  if (classicalTemplate) {
+    const reflectionSize = isMobileViewport ? 32 : 64;
+    const reflectionTarget = new THREE.WebGLCubeRenderTarget(reflectionSize, {
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+    });
+    reflectionTarget.texture.encoding = THREE.sRGBEncoding;
+    marbleReflectionCamera = new THREE.CubeCamera(.05, 90, reflectionTarget);
+    scene.add(marbleReflectionCamera);
+    architectureMaterials.marbleFloor.envMap = reflectionTarget.texture;
+    for (const key of ["wall", "rearWall", "backWall", "cap", "bronze", "roof"]) {
+      architectureMaterials[key].color.convertSRGBToLinear();
+    }
+    Object.assign(architectureMaterials, {
+      wainscot: solid(new THREE.Color(colors.wainscot).convertSRGBToLinear(), plaster),
+      wallTrim: solid(new THREE.Color(0x728696).convertSRGBToLinear()),
+      ceilingCove: solid(new THREE.Color(0xf2e9d7).convertSRGBToLinear(), { roughness: .92 }),
+      corniceShadow: solid(new THREE.Color(0xb09a70).convertSRGBToLinear(), { roughness: .76 }),
+    });
+  }
 }
 
 function tiledFloor(area, material, grout = architectureMaterials.seam) {
@@ -4523,11 +4841,25 @@ function tiledFloor(area, material, grout = architectureMaterials.seam) {
 function wall(x1, z1, x2, z2, bottom, top, material, thickness = .24, solidToPlayer = true) {
   const length = Math.hypot(x2 - x1, z2 - z1);
   if (length < .001) return;
-  const mesh = winterBox(length, top - bottom, thickness, material, (x1 + x2) / 2, (bottom + top) / 2, (z1 + z2) / 2);
-  mesh.rotation.y = Math.atan2(z1 - z2, x2 - x1);
-  const uv = mesh.geometry.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * length / 4, uv.getY(i) * (top - bottom) / 3);
-  architectureWalls.push(mesh);
+  const isClassicalInteriorWall = classicalTemplate && bottom === 0
+    && top > .7 && (material === architectureMaterials.wall || material === architectureMaterials.rearWall);
+  const wainscotTop = Math.min(.54, top - .15);
+  const wallSections = isClassicalInteriorWall
+    ? [[bottom, wainscotTop, architectureMaterials.wainscot], [wainscotTop, top, material]]
+    : [[bottom, top, material]];
+  for (const [sectionBottom, sectionTop, sectionMaterial] of wallSections) {
+    const mesh = winterBox(length, sectionTop - sectionBottom, thickness, sectionMaterial,
+      (x1 + x2) / 2, (sectionBottom + sectionTop) / 2, (z1 + z2) / 2);
+    mesh.rotation.y = Math.atan2(z1 - z2, x2 - x1);
+    const uv = mesh.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uv.getX(i) * length / 4, uv.getY(i) * (sectionTop - sectionBottom) / 3);
+    }
+    architectureWalls.push(mesh);
+  }
+  if (classicalTemplate && groupedExhibition && top === classicalHallHeight) {
+    classicalWallFinish(x1, z1, x2, z2, top, thickness, isClassicalInteriorWall);
+  }
   if (solidToPlayer) {
     blockers.push({ minX: Math.min(x1, x2) - thickness / 2, maxX: Math.max(x1, x2) + thickness / 2,
       minZ: Math.min(z1, z2) - thickness / 2, maxZ: Math.max(z1, z2) + thickness / 2 });
@@ -4540,6 +4872,68 @@ function cornice(x1, z1, x2, z2, height, material, thickness = .055) {
   beam.rotation.y = Math.atan2(z1 - z2, x2 - x1);
 }
 
+function classicalEntrancePlaque(text, x, y, z) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 208;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#f1e8d5";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = "#b9985a";
+  context.lineWidth = 8;
+  context.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+  context.strokeStyle = "rgba(255,255,255,.82)";
+  context.lineWidth = 3;
+  context.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "#405568";
+  context.font = '600 91px "STSong", "SimSun", serif';
+  context.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.encoding = THREE.sRGBEncoding;
+  winterBox(1.94, .56, .13, architectureMaterials.bronze, x, y, z);
+  winterBox(1.86, .49, .06, architectureMaterials.cap, x, y, z + .08);
+  const plaque = winterPlane(1.78, .46, basic(0xffffff, { map: texture, toneMapped: false }), x, y, z + .118);
+  plaque.name = `classical-entrance-plaque-${text}`;
+  return plaque;
+}
+
+function classicalWallFinish(x1, z1, x2, z2, height, thickness, hasWainscot) {
+  const length = Math.hypot(x2 - x1, z2 - z1);
+  const centerX = (x1 + x2) / 2;
+  const centerZ = (z1 + z2) / 2;
+  const rotation = Math.atan2(z1 - z2, x2 - x1);
+  const m = architectureMaterials;
+  const layers = [
+    [height - .735, .045, .11, m.bronze],
+    [height - .662, .14, .10, m.corniceShadow],
+    [height - .566, .05, .16, m.bronze],
+    [height - .441, .236, .11, m.cap],
+    [height - .322, .048, .18, m.corniceShadow],
+    [height - .268, .072, .23, m.cap],
+    [height - .124, .248, .045, m.ceilingCove],
+  ];
+  if (hasWainscot) layers.push([.061, .12, .055, m.wainscot], [.54, .045, .065, m.wallTrim]);
+  for (const [y, bandHeight, depth, material] of layers) {
+    const band = winterBox(length, bandHeight, thickness + depth, material, centerX, y, centerZ);
+    band.rotation.y = rotation;
+  }
+  const count = Math.max(1, Math.floor(length / .095));
+  const ribs = new THREE.InstancedMesh(new THREE.BoxGeometry(.031, .106, thickness + .129), m.cap, count);
+  ribs.name = "classical-cornice-fluting";
+  const transform = new THREE.Object3D();
+  transform.rotation.y = rotation;
+  for (let index = 0; index < count; index++) {
+    const along = (index + .5) / count;
+    transform.position.set(THREE.MathUtils.lerp(x1, x2, along), height - .66,
+      THREE.MathUtils.lerp(z1, z2, along));
+    transform.updateMatrix();
+    ribs.setMatrixAt(index, transform.matrix);
+  }
+  scene.add(ribs);
+}
+
 function flatRoof(area, height, material = architectureMaterials.cap) {
   const x = (area.minX + area.maxX) / 2;
   const z = (area.minZ + area.maxZ) / 2;
@@ -4547,6 +4941,261 @@ function flatRoof(area, height, material = architectureMaterials.cap) {
   const depth = area.maxZ - area.minZ + .22;
   winterBox(width, .19, depth, material, x, height + .095, z);
   winterBox(width + .022, .061, depth + .022, architectureMaterials.roof, x, height + .199, z);
+  if (classicalTemplate) {
+    const gridXs = [];
+    const gridZs = [];
+    for (let gridX = area.minX + 1.5; gridX < area.maxX; gridX += 1.5) gridXs.push(gridX);
+    for (let gridZ = area.minZ + 1.5; gridZ < area.maxZ; gridZ += 1.5) gridZs.push(gridZ);
+    const makeGrid = (geometry, positions) => {
+      if (!positions.length) return;
+      const grid = new THREE.InstancedMesh(geometry, architectureMaterials.cap, positions.length);
+      const transform = new THREE.Object3D();
+      positions.forEach((position, index) => {
+        transform.position.copy(position);
+        transform.updateMatrix();
+        grid.setMatrixAt(index, transform.matrix);
+      });
+      scene.add(grid);
+    };
+    makeGrid(new THREE.BoxGeometry(.052, .046, depth),
+      gridXs.map(gridX => new THREE.Vector3(gridX, height - .014, z)));
+    makeGrid(new THREE.BoxGeometry(width, .046, .052),
+      gridZs.map(gridZ => new THREE.Vector3(x, height - .014, gridZ)));
+    const columns = Math.max(0, Math.ceil((width - .24) / 1.5));
+    const rows = Math.max(0, Math.ceil((depth - .24) / 1.5));
+    if (columns && rows) {
+      const panels = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.38, 1.38),
+        architectureMaterials.skylight, columns * rows);
+      const transform = new THREE.Object3D();
+      let index = 0;
+      for (let panelX = area.minX + .81; panelX < area.maxX - .5; panelX += 1.5) {
+        for (let panelZ = area.minZ + .81; panelZ < area.maxZ - .5; panelZ += 1.5) {
+          transform.position.set(panelX, height - .041, panelZ);
+          transform.rotation.set(-Math.PI / 2, 0, 0);
+          transform.updateMatrix();
+          panels.setMatrixAt(index++, transform.matrix);
+        }
+      }
+      panels.count = index;
+      scene.add(panels);
+    }
+  }
+}
+
+function woodFloor(area) {
+  const { minX, maxX, minZ, maxZ } = area;
+  rectangularSurface(maxX - minX, maxZ - minZ, architectureMaterials.base,
+    (minX + maxX) / 2, -.006, (minZ + maxZ) / 2);
+  const plankLength = 1.28;
+  const plankWidth = .188;
+  const columns = Math.ceil((maxX - minX) / plankLength);
+  const rows = Math.ceil((maxZ - minZ) / plankWidth);
+  const planks = new THREE.InstancedMesh(new THREE.BoxGeometry(plankLength - .014, .038, plankWidth - .012),
+    architectureMaterials.oakFloor, (columns + 1) * rows);
+  const transform = new THREE.Object3D();
+  let count = 0;
+  for (let row = 0, z = minZ; z < maxZ; row++, z += plankWidth) {
+    const offset = row % 2 ? plankLength * .5 : 0;
+    for (let x = minX - offset; x < maxX; x += plankLength) {
+      const left = Math.max(minX, x + .007);
+      const right = Math.min(maxX, x + plankLength - .007);
+      if (right <= left) continue;
+      transform.position.set((left + right) / 2, .018, z + plankWidth / 2);
+      transform.scale.set((right - left) / (plankLength - .014), 1, 1);
+      transform.updateMatrix();
+      planks.setMatrixAt(count, transform.matrix);
+      const shade = .87 + ((row * 31 + count * 17) % 19) / 100;
+      planks.setColorAt(count, new THREE.Color(shade, shade * .97, shade * .92));
+      count++;
+    }
+  }
+  planks.count = count;
+  scene.add(planks);
+}
+
+function polishedMarbleFloor(area) {
+  const { minX, maxX, minZ, maxZ } = area;
+  const width = 3.6;
+  const depth = 2.4;
+  const joint = .018;
+  const grout = rectangularSurface(maxX - minX, maxZ - minZ, architectureMaterials.marbleGrout,
+    (minX + maxX) / 2, -.005, (minZ + maxZ) / 2);
+  grout.userData.marbleFloor = true;
+  marbleFloorMeshes.push(grout);
+
+  const columns = Math.ceil((maxX - minX) / width);
+  const rows = Math.ceil((maxZ - minZ) / depth);
+  const stoneGeometry = new THREE.BoxGeometry(width - joint, .035, depth - joint);
+  const stones = new THREE.InstancedMesh(stoneGeometry, architectureMaterials.marbleFloor, (columns + 1) * rows);
+  const transform = new THREE.Object3D();
+  let count = 0;
+  for (let row = 0; row < rows; row++) {
+    const z = minZ + row * depth;
+    const offset = row % 2 ? width / 2 : 0;
+    for (let x = minX - offset; x < maxX; x += width) {
+      const left = Math.max(minX + joint / 2, x + joint / 2);
+      const right = Math.min(maxX - joint / 2, x + width - joint / 2);
+      const front = Math.max(minZ + joint / 2, z + joint / 2);
+      const back = Math.min(maxZ - joint / 2, z + depth - joint / 2);
+      if (right <= left || back <= front) continue;
+      transform.position.set((left + right) / 2, .015, (front + back) / 2);
+      transform.rotation.y = (count + row) % 3 === 0 ? Math.PI : 0;
+      transform.scale.set((right - left) / (width - joint), 1, (back - front) / (depth - joint));
+      transform.updateMatrix();
+      stones.setMatrixAt(count, transform.matrix);
+      const shade = .96 + ((row * 17 + count * 13) % 9) / 100;
+      stones.setColorAt(count, new THREE.Color(shade, shade, shade * .985));
+      count++;
+    }
+  }
+  stones.count = count;
+  stones.name = "polished-marble-floor-slabs";
+  stones.userData.marbleFloor = true;
+  marbleFloorMeshes.push(stones);
+  scene.add(stones);
+}
+
+function updateMarbleReflections(now = performance.now()) {
+  if (!marbleReflectionCamera || !has3D || outsideMode) return;
+  const interval = isMobileViewport ? 1800 : 650;
+  if (marbleReflectionLastPosition && (now - marbleReflectionLastUpdate < interval
+    || marbleReflectionLastPosition.distanceToSquared(camera.position) <= (isMobileViewport ? 2.25 : .36))) return;
+
+  marbleReflectionCamera.position.set(camera.position.x, .08, camera.position.z);
+  for (const mesh of marbleFloorMeshes) mesh.visible = false;
+  const exhibitionGround = scene.getObjectByName("exhibition-grounds");
+  if (exhibitionGround) exhibitionGround.visible = false;
+  try {
+    marbleReflectionCamera.update(renderer, scene);
+  } finally {
+    for (const mesh of marbleFloorMeshes) mesh.visible = true;
+    if (exhibitionGround) exhibitionGround.visible = true;
+  }
+  marbleReflectionLastPosition = camera.position.clone();
+  marbleReflectionLastUpdate = now;
+}
+
+function classicalColumn(x, z, height, scale, depthScale = 1) {
+  const m = architectureMaterials;
+  const group = new THREE.Group();
+  group.name = "classical-marble-column";
+  group.position.set(x, 0, z);
+  group.scale.set(scale, scale, scale * depthScale);
+  const shaftHeight = height - .94;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.31, .39, shaftHeight, 28, 1), m.marble);
+  shaft.position.y = .43 + shaftHeight / 2;
+  group.add(shaft);
+  const addBand = (radiusTop, radiusBottom, bandHeight, y, material = m.cap) => {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, bandHeight, 28), material);
+    band.position.y = y;
+    group.add(band);
+  };
+  addBand(.46, .48, .12, .10);
+  addBand(.42, .46, .11, .215);
+  addBand(.39, .405, .11, .32);
+  addBand(.42, .44, .12, height - .76);
+  addBand(.57, .43, .15, height - .62);
+  addBand(.71, .57, .13, height - .48);
+  addBand(.74, .72, .10, height - .365);
+  addBand(.82, .80, .13, height - .235);
+  const abacus = new THREE.Mesh(new THREE.BoxGeometry(1.34, .16, .92), m.cap);
+  abacus.position.y = height - .09;
+  group.add(abacus);
+  for (const side of [-1, 1]) {
+    for (const front of [-1, 1]) {
+      const volute = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 10), m.cap);
+      volute.scale.set(.72, 1, .72);
+      volute.position.set(side * .48, height - .42, front * .32);
+      group.add(volute);
+      for (let leaf = 0; leaf < 3; leaf++) {
+        const acanthus = new THREE.Mesh(new THREE.ConeGeometry(.115 - leaf * .014, .31, 8), m.cap);
+        acanthus.position.set(side * (.22 + leaf * .14), height - .55, front * .38);
+        acanthus.rotation.z = side * -.35;
+        group.add(acanthus);
+      }
+    }
+  }
+  scene.add(group);
+  blockers.push({ minX: x - .82 * scale, maxX: x + .82 * scale,
+    minZ: z - .62 * scale, maxZ: z + .62 * scale });
+}
+
+function classicalWelcomePanel() {
+  const posterX = 7.2;
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+  const wash = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  wash.addColorStop(0, "#eef4f1");
+  wash.addColorStop(.22, "#93c2d3");
+  wash.addColorStop(.48, "#287aa7");
+  wash.addColorStop(1, "#164976");
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let seed = 23;
+  for (let i = 0; i < 520; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const x = seed / 4294967296 * canvas.width;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const y = seed / 4294967296 * canvas.height;
+    const radius = 5 + (seed % 43);
+    ctx.fillStyle = y < 360 ? "rgba(255,255,255,.025)" : "rgba(10,54,91,.045)";
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 1.8, radius, seed / 0xffffffff, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(247,240,218,.72)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.font = '700 58px "STSong", "SimSun", serif';
+  ctx.fillText("雪光画廊", 384, 430);
+  ctx.font = '26px Georgia, serif';
+  ctx.fillText("VIRTUAL ART EXHIBITION", 384, 485);
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.fillRect(176, 537, 416, 2);
+  ctx.font = '32px "Microsoft YaHei UI", sans-serif';
+  ctx.fillText("学生艺术作品展", 384, 600);
+  ctx.font = '22px "Microsoft YaHei UI", sans-serif';
+  ctx.fillText("小学 · 初中 · 高中", 384, 656);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.encoding = THREE.sRGBEncoding;
+  winterBox(2.98, 3.86, .14, architectureMaterials.bronze, posterX, 1.96, .18);
+  winterBox(2.88, 3.76, .05, architectureMaterials.base, posterX, 1.96, .28);
+  const poster = winterPlane(2.72, 3.6, basic(0xffffff, { map: texture, toneMapped: false }), posterX, 1.96, .314);
+  poster.name = "classical-watercolor-welcome-poster";
+}
+
+function buildClassicalFoyerDecor() {
+  classicalWelcomePanel();
+  const columnHeight = classicalHallHeight - .56;
+  classicalColumn(4.9, .65, columnHeight / 1.16, 1.16);
+  classicalColumn(9.43, .65, columnHeight / 1.16, 1.16);
+  for (const z of [0.22, 10.65]) {
+    for (const x of [-17.0, 17.0]) classicalColumn(x, z, columnHeight / 1.08, 1.08);
+  }
+  // Shallow raised panels on the foyer side walls.
+  for (const x of [-17.86, 17.86]) {
+    for (const z of [2.8, 5.5, 8.2]) {
+      for (const side of [-1, 1]) {
+        winterBox(.046, 2.65, .032, architectureMaterials.wallTrim, x, 2.16, z + side * 1.10);
+        winterBox(.046, .032, 2.20, architectureMaterials.wallTrim, x, 2.16 + side * 1.325, z);
+      }
+    }
+  }
+  classicalWallPanel(-6, .131, 5.35);
+}
+
+function classicalWallPanel(x, z, width) {
+  const material = architectureMaterials.wallTrim;
+  const y = 2.16;
+  const height = 2.65;
+  for (const side of [-1, 1]) {
+    winterBox(.032, height, .039, material, x + side * width / 2, y, z);
+    winterBox(width, .032, .039, material, x, y + side * height / 2, z);
+  }
 }
 
 function lightOn(target, position, color, intensity, range, angle = Math.PI / 4) {
@@ -5016,51 +5665,67 @@ function addArtwork(work, index, anchor) {
 function buildStageExhibition() {
   const m = architectureMaterials;
   const documentary = galleryTemplate.id === "documentary";
-  tiledFloor(stageLobby, m.stone);
-  flatRoof(stageLobby, 3.8);
-  wall(-18, 0, -18, 11, 0, 3.8, m.wall);
-  wall(18, 0, 18, 11, 0, 3.8, m.wall);
-  wall(-18, 11, -2, 11, 0, 3.8, m.wall);
-  wall(2, 11, 18, 11, 0, 3.8, m.wall);
-  tiledFloor(entry, m.stone);
-  roomSign(galleryCatalog.title, "智绘雪都 · 传承冰雪文脉", 0, 3.50, .25, 1.9);
-  for (const [index, hall] of exhibitionHalls.entries()) {
-    const panelX = -2.75 + index * 2.75;
-    roomSign(hall.label, (index === 0 ? "↖ 左侧入口" : index === 1 ? "↑ 正前方入口" : "↗ 右侧入口"),
-      panelX, 3.00, 3.55, 2.28);
+  const hallHeight = classicalTemplate ? classicalHallHeight : 3.8;
+  const entranceHeight = classicalTemplate ? 3.03 : 2.75;
+  if (classicalTemplate) polishedMarbleFloor(stageLobby);
+  else tiledFloor(stageLobby, m.stone);
+  flatRoof(stageLobby, hallHeight, classicalTemplate ? m.ceilingCove : m.cap);
+  wall(-18, 0, -18, 11, 0, hallHeight, m.wall);
+  wall(18, 0, 18, 11, 0, hallHeight, m.wall);
+  wall(-18, 11, -2, 11, 0, hallHeight, m.wall);
+  wall(2, 11, 18, 11, 0, hallHeight, m.wall);
+  if (classicalTemplate) wall(-2, 11, 2, 11, entranceHeight, hallHeight, m.wall, .24, false);
+  if (classicalTemplate) polishedMarbleFloor(entry);
+  else tiledFloor(entry, m.stone);
+  if (classicalTemplate) buildClassicalFoyerDecor();
+  else {
+    roomSign(galleryCatalog.title, "智绘雪都 · 传承冰雪文脉", 0, 3.50, .25, 1.9);
+    for (const [index, hall] of exhibitionHalls.entries()) {
+      const panelX = -2.75 + index * 2.75;
+      roomSign(hall.label, (index === 0 ? "↖ 左侧入口" : index === 1 ? "↑ 正前方入口" : "↗ 右侧入口"),
+        panelX, 3.00, 3.55, 2.28);
+    }
   }
   if (documentary) {
     buildDocumentaryRings(0, 3.60, 4.8);
     buildDocumentaryStar(0, 3.76, 4.8);
   }
-  const ground = rectangularSurface(68, -hallBack + 37, documentary ? solid(0x242223) : m.snow,
+  const ground = rectangularSurface(68, -hallBack + 37, documentary ? solid(0x242223) : classicalTemplate ? m.marbleGrout : m.snow,
     0, -.09, (hallBack + 11) / 2);
   ground.name = "exhibition-grounds";
+  ground.userData.marbleFloor = classicalTemplate;
 
   for (const [hallIndex, hall] of exhibitionHalls.entries()) {
     const { x, minX, maxX, minZ, label, stops } = hall;
-    tiledFloor(hall, m.stone);
-    flatRoof(hall, 3.8);
-    wall(minX, 0, x - 1.75, 0, 0, 3.8, m.wall);
-    wall(x + 1.75, 0, maxX, 0, 0, 3.8, m.wall);
-    wall(x - 1.75, 0, x + 1.75, 0, 2.75, 3.8, m.backWall, .26, false);
-    roomSign(label, `${stops.length} 幅作品 · 沿编号参观`, x, 3.05, .22, 2.9);
-    for (const jamb of [x - 1.75, x + 1.75]) winterBox(.14, 2.75, .38, m.timber, jamb, 1.375, 0);
-    wall(minX, minZ, maxX, minZ, 0, 3.8, m.rearWall);
-    if (!hallIndex) wall(minX, minZ, minX, 0, 0, 3.8, m.wall);
+    if (classicalTemplate) polishedMarbleFloor(hall);
+    else tiledFloor(hall, m.stone);
+    flatRoof(hall, hallHeight, classicalTemplate ? m.ceilingCove : m.cap);
+    wall(minX, 0, x - 1.75, 0, 0, hallHeight, m.wall);
+    wall(x + 1.75, 0, maxX, 0, 0, hallHeight, m.wall);
+    wall(x - 1.75, 0, x + 1.75, 0, entranceHeight, hallHeight, classicalTemplate ? m.wall : m.backWall, .26, false);
+    if (classicalTemplate) {
+      winterBox(3.64, .135, .37, m.cap, x, entranceHeight + .07, 0);
+      classicalEntrancePlaque(label, x, entranceHeight + .49, .132);
+    } else roomSign(label, `${stops.length} 幅作品 · 沿编号参观`, x, 3.05, .22, 2.9);
+    for (const jamb of [x - 1.75, x + 1.75]) {
+      winterBox(.14, entranceHeight, .38, classicalTemplate ? m.cap : m.timber, jamb, entranceHeight / 2, 0);
+    }
+    wall(minX, minZ, maxX, minZ, 0, hallHeight, m.rearWall);
+    if (!hallIndex) wall(minX, minZ, minX, 0, 0, hallHeight, m.wall);
     const next = exhibitionHalls[hallIndex + 1];
     if (next) {
-      wall(maxX, minZ, maxX, -3.25, 0, 3.8, m.wall);
-      wall(maxX, -.65, maxX, 0, 0, 3.8, m.wall);
-      wall(maxX, -3.25, maxX, -.65, 2.65, 3.8, m.backWall, .25, false);
-      roomSign(next.label + " →", "继续参观", maxX - .18, 2.86, -1.95, 2.2, -Math.PI / 2);
+      wall(maxX, minZ, maxX, -3.25, 0, hallHeight, m.wall);
+      wall(maxX, -.65, maxX, 0, 0, hallHeight, m.wall);
+      wall(maxX, -3.25, maxX, -.65, classicalTemplate ? 2.95 : 2.65, hallHeight,
+        classicalTemplate ? m.wall : m.backWall, .25, false);
+      if (!classicalTemplate) roomSign(next.label + " →", "继续参观", maxX - .18, 2.86, -1.95, 2.2, -Math.PI / 2);
     } else {
-      wall(maxX, minZ, maxX, 0, 0, 3.8, m.wall);
+      wall(maxX, minZ, maxX, 0, 0, hallHeight, m.wall);
     }
     if (hallIndex && minZ < exhibitionHalls[hallIndex - 1].minZ) {
-      wall(minX, minZ, minX, exhibitionHalls[hallIndex - 1].minZ, 0, 3.8, m.wall);
+      wall(minX, minZ, minX, exhibitionHalls[hallIndex - 1].minZ, 0, hallHeight, m.wall);
     }
-    roomSign("沿对侧展墙继续 →", label, x, 2.35, minZ + .18, 3.3);
+    if (!classicalTemplate) roomSign("沿对侧展墙继续 →", label, x, 2.35, minZ + .18, 3.3);
     if (documentary) {
       for (let z = -5.7; z > minZ + 2; z -= 8.5) buildDocumentaryRings(x, 3.60, z);
       for (const side of [-1, 1]) {
@@ -5070,6 +5735,11 @@ function buildStageExhibition() {
       for (const [offset, title] of [[-3.75, "烽火"], [-2.42, "仁心"], [2.42, "守护"], [3.75, "传承"]]) {
         documentaryBanner(title, x + offset, 1.70, minZ + .18);
       }
+    } else if (classicalTemplate) {
+      for (const x of [minX + 1.05, maxX - 1.05]) {
+        classicalColumn(x, -.55, (hallHeight - .56) / .9, .9, .69);
+      }
+      classicalWallPanel(x, minZ + .131, 6.2);
     } else for (let z = -2.8; z > minZ + 1; z -= 5.1) {
       winterBox(4.3, .055, .13, m.light, x, 3.71, z);
     }
@@ -5226,22 +5896,25 @@ const edgeShadowTexture = (() => {
 
 function buildPictureLighting() {
   const m = architectureMaterials;
+  const raisedCeiling = classicalTemplate && groupedExhibition;
+  const trackY = raisedCeiling ? classicalHallHeight - .24 : 3.57;
   for (const station of artworkStations) {
     const { target, tangent, view } = station;
     const featured = station === artworkStations[0];
     const normal = view.clone().sub(target).setY(0).addScaledVector(tangent, .37).normalize();
     const strip = target.clone().addScaledVector(normal, 1.18);
-    const track = winterBox(featured ? 3.28 : 1.48, .046, .075, m.metal, strip.x, 3.57, strip.z);
+    const track = winterBox(featured ? 3.28 : 1.48, .046, .075, m.metal, strip.x, trackY, strip.z);
     track.rotation.y = Math.atan2(normal.x, normal.z);
     for (const offset of featured ? [-1.4, 1.4] : [-.56, .56]) {
       const mount = strip.clone().addScaledVector(tangent, offset);
-      const ceilingY = mount.x < -1.05
+      const ceilingY = raisedCeiling ? classicalHallHeight : mount.x < -1.05
         ? THREE.MathUtils.lerp(3.78, 4.91, (mount.x + 7.24) / 6.19)
         : THREE.MathUtils.lerp(5.4, 3.76, (mount.x + .43) / 7.68);
-      winterBox(.023, Math.max(.04, ceilingY - 3.62), .023, m.metal, mount.x, (ceilingY + 3.54) / 2, mount.z);
+      winterBox(.023, Math.max(.04, ceilingY - trackY - .05), .023, m.metal,
+        mount.x, (ceilingY + trackY - .03) / 2, mount.z);
     }
     for (const offset of featured ? [-1.03, 1.03] : [0]) {
-      const position = strip.clone().addScaledVector(tangent, offset).setY(3.43);
+      const position = strip.clone().addScaledVector(tangent, offset).setY(trackY - .14);
       const aim = target.clone().addScaledVector(tangent, offset * .75);
       aim.y += .04;
       const fixture = new THREE.Group();
@@ -5252,7 +5925,7 @@ function buildPictureLighting() {
       lens.position.y = -.082;
       fixture.add(drum, lens);
       scene.add(fixture);
-      winterBox(.027, .105, .027, m.metal, position.x, 3.50, position.z);
+      winterBox(.027, .105, .027, m.metal, position.x, trackY - .07, position.z);
       pictureLights.push({ aim, position: position.clone().addScaledVector(aim.clone().sub(position).normalize(), .09),
         featured });
     }
@@ -5767,7 +6440,8 @@ function setGuideAnimation(name) {
 function animateGuideModel(dt, step) {
   const speaking = !tourAudio.paused && !tourAudio.ended;
   const moving = step > .001;
-  const welcome = groupedExhibition && tour.active && tour.index === 1 && tour.elapsed < 2.12;
+  const welcome = (welcomeElapsed !== null && welcomeElapsed < 2.12)
+    || (groupedExhibition && tour.active && tour.nodes[tour.index]?.type === "welcome" && tour.elapsed < 2.12);
   const speechAction = guide.kind === "snowchild" ? "Explain" : "Talk with gestures";
   setGuideAnimation(guide.kind === "snowchild" && welcome ? "Wave" : moving ? "Walk" : speaking ? speechAction : "Idle");
   if (guide.robot) {
@@ -5797,17 +6471,22 @@ function animateGuideModel(dt, step) {
 const tourAudio = new Audio();
 const defaultCameraFov = camera.fov;
 const tour = { active: false, paused: false, index: 0, nodes: [], elapsed: 0, distance: 0 };
+const entranceGreeting = classicalTemplate && groupedExhibition ? galleryCatalog.entranceGreeting : null;
+let welcomeElapsed = null;
 let manualGuideMode = false;
 let manualGuidePath = [];
 let manualGuidePathIndex = 0;
 let manualGuideTalk = null;
 const guide = has3D ? makeGuide() : null;
 const tourStart = document.getElementById("tourStart");
+const tourStartLabel = classicalTemplate ? "导览" : "跟随讲解";
+tourStart.textContent = tourStartLabel;
 const tourPause = document.getElementById("tourPause");
 const tourEnd = document.getElementById("tourEnd");
 const guideCaption = document.getElementById("guideCaption");
 const guideTitle = document.getElementById("guideTitle");
 const guideText = document.getElementById("guideText");
+const welcomePlay = document.getElementById("welcomePlay");
 const guideSpeed = 1.5;
 const guideSelect = document.getElementById("guideSelect");
 const guideSwitchStatus = document.getElementById("guideSwitchStatus");
@@ -5880,7 +6559,7 @@ function tourRoute(stations) {
   if (groupedExhibition) {
     const cue = (x, z, key) => add(new THREE.Vector3(x, 0, z), "cue", { key });
     walk(-.5, 7.7);
-    add(new THREE.Vector3(-.5, 0, 7.7), "welcome");
+    if (!entranceGreeting) add(new THREE.Vector3(-.5, 0, 7.7), "welcome");
     const byWork = new Map(stations.map(station => [station.work, station]));
     for (const [index, hall] of exhibitionHalls.entries()) {
       const { x, minX, maxX, minZ, stops } = hall;
@@ -5996,7 +6675,7 @@ function connectTourPoints(from, to) {
   throw new Error(`No interior route from ${from.x},${from.z} to ${to.x},${to.z}`);
 }
 
-function setNarration(title, description, audio) {
+function setNarration(title, description, audio, playImmediately = true) {
   guideTitle.textContent = title;
   guideText.textContent = description;
   tourAudio.pause();
@@ -6004,12 +6683,63 @@ function setNarration(title, description, audio) {
   tourAudio.load();
   if (audio) {
     tourAudio.src = audio;
-    tourAudio.play().catch(() => {});
+    if (playImmediately) tourAudio.play().catch(() => {});
   }
+}
+
+function playEntranceGreeting() {
+  welcomeElapsed = 0;
+  welcomePlay.hidden = true;
+  tourStart.disabled = true;
+  tourAudio.play().catch(error => {
+    if (welcomeElapsed === null) return;
+    if (error.name !== "NotAllowedError") {
+      finishEntranceGreeting();
+      return;
+    }
+    welcomeElapsed = null;
+    manualGuideMode = true;
+    welcomePlay.hidden = false;
+    tourStart.disabled = false;
+  });
+}
+
+function showEntranceGreeting() {
+  guide.root.visible = true;
+  guide.root.position.copy(tour.nodes[0].position);
+  camera.position.copy(entryCamera);
+  camera.position.z += .5;
+  guide.root.rotation.y = Math.atan2(camera.position.x - guide.root.position.x,
+    camera.position.z - guide.root.position.z);
+  camera.lookAt(guide.root.position.x, 1.18, guide.root.position.z);
+  yaw = camera.rotation.y;
+  pitch = camera.rotation.x;
+  guideCaption.hidden = false;
+  setNarration("雪童 · 欢迎", entranceGreeting.text, entranceGreeting.audio, false);
+  playEntranceGreeting();
+}
+
+function finishEntranceGreeting() {
+  if (welcomeElapsed === null && welcomePlay.hidden) return;
+  welcomeElapsed = null;
+  welcomePlay.hidden = true;
+  tourAudio.pause();
+  tourAudio.removeAttribute("src");
+  tourAudio.load();
+  setGuideAnimation("Idle");
+  manualGuideMode = true;
+  guideCaption.hidden = true;
+  tourStart.disabled = false;
+}
+
+welcomePlay.addEventListener("click", playEntranceGreeting);
+for (const event of ["ended", "error"]) {
+  tourAudio.addEventListener(event, finishEntranceGreeting);
 }
 
 function startTour() {
   if (!guide || !tour.nodes.length) return;
+  finishEntranceGreeting();
   if (outsideMode) toggleArchitectureView();
   tour.active = true;
   manualGuideMode = false;
@@ -6027,18 +6757,19 @@ function startTour() {
   setGuideAnimation("Idle");
   camera.position.copy(entryCamera);
   camera.position.z += 1.25;
-  if (groupedExhibition) camera.fov = 86;
+  if (groupedExhibition && !classicalTemplate) camera.fov = 86;
   camera.updateProjectionMatrix();
   guide.root.rotation.y = Math.atan2(camera.position.x - guide.root.position.x,
     camera.position.z - guide.root.position.z);
   lastKnownSegment = findSegment(entryCamera.x, entryCamera.z);
   guideCaption.hidden = false;
   tourStart.hidden = true;
-  tourStart.textContent = "跟随讲解";
+  tourStart.textContent = tourStartLabel;
   tourPause.hidden = false;
   tourPause.textContent = "暂停";
   tourEnd.hidden = false;
-  setNarration("讲解员 · 开场", galleryCatalog.welcomeText || welcomeText, galleryCatalog.welcomeAudio);
+  if (entranceGreeting) setNarration("雪童 · 导览", "", "");
+  else setNarration("讲解员 · 开场", galleryCatalog.welcomeText || welcomeText, galleryCatalog.welcomeAudio);
 }
 
 function toggleTourPause() {
@@ -6102,6 +6833,7 @@ function requestGuideNarration(index) {
   const station = groupedExhibition ? artworkStations.find(station => station.index === index) : artworkStations[index];
   const work = galleryCatalog.works[index];
   if (!station || !work) return false;
+  finishEntranceGreeting();
   const start = guide.root.position.clone().setY(0);
   const target = guidePoint(station.stand, station.view);
   manualGuidePath = [...connectTourPoints(start, target), target];
@@ -6314,7 +7046,14 @@ const workDialog = get("workDialog");
 const zoomDialog = get("zoomDialog");
 const worksDialog = get("worksDialog");
 const editDialog = get("editDialog");
+const helpDialog = get("helpDialog");
 const stageEntrances = get("stageEntrances");
+const stageButtons = [...stageEntrances.querySelectorAll("[data-stage]")];
+if (!classicalTemplate) {
+  get("stage").after(stageEntrances);
+  for (const button of stageButtons) button.textContent += "展区";
+  get("helpOpen").hidden = true;
+}
 const workAudio = get("workAudio");
 const workVideo = get("workVideo");
 const musicToggle = get("musicToggle");
@@ -6340,7 +7079,7 @@ function startMusic() {
 for (const event of ["play", "pause"]) backgroundMusic.addEventListener(event, () => {
   const playing = !backgroundMusic.paused;
   musicToggle.setAttribute("aria-pressed", String(playing));
-  musicToggle.textContent = playing ? "音乐：开" : "音乐：关";
+  if (!classicalTemplate) musicToggle.textContent = playing ? "音乐：开" : "音乐：关";
 });
 document.addEventListener("click", event => {
   if (!musicToggle.contains(event.target)) startMusic();
@@ -6388,6 +7127,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
 }
 function openModal(index) {
   if (!galleryCatalog.works[index]) return;
+  finishEntranceGreeting();
   const work = galleryCatalog.works[index];
   if (tour.active && !tour.paused) toggleTourPause();
   if (groupedExhibition && manualGuideMode) {
@@ -6436,7 +7176,7 @@ function renderWorksList() {
     if (groupedExhibition && selected && selected !== group) return;
     if (groupedExhibition && group !== lastStage) {
       const heading = document.createElement("h3");
-      heading.textContent = exhibitionStages.find(stage => stage.id === group).label;
+      heading.textContent = exhibitionHalls.find(hall => hall.id === group).label;
       list.append(heading);
       lastStage = group;
     }
@@ -6454,9 +7194,14 @@ function renderWorksList() {
 }
 get("worksStage").onchange = renderWorksList;
 get("worksOpen").onclick = () => {
+  finishEntranceGreeting();
   if (tour.active && !tour.paused) toggleTourPause();
   renderWorksList();
   worksDialog.showModal();
+};
+get("helpOpen").onclick = () => {
+  if (tour.active && !tour.paused) toggleTourPause();
+  helpDialog.showModal();
 };
 
 const draftWorks = galleryCatalog.works.map(work => ({ ...work }));
@@ -6581,6 +7326,7 @@ for (const [key, label] of [["audio", "Audio"], ["video", "Video"]]) {
 get("editExport").onclick = () => {
   if (savingWork || editorDirty) { status.textContent = "请先保存正在编辑的作品。"; return; }
   const title = get("editGalleryTitle").value.trim() || "雪光画廊";
+  const template = get("editTemplate").value;
   const page = cleanPage.cloneNode(true);
   if (page.querySelector("script[src]")) {
     status.textContent = "请打开打包生成的「雪光画廊-展陈版.html」再导出。";
@@ -6594,7 +7340,7 @@ get("editExport").onclick = () => {
     return { ...work, stage, number: totals[stage] };
   }) : draftWorks;
   page.querySelector("#gallery-data").textContent = JSON.stringify({
-    ...galleryCatalog, title, template: get("editTemplate").value, works,
+    ...galleryCatalog, title, template, works, viewerMode: template === "classical",
     guideKind: guide?.kind || initialGuideKind,
     welcomeAudio: galleryCatalog.welcomeAudio, endingAudio: galleryCatalog.endingAudio,
     endingText: galleryCatalog.endingText,
@@ -6618,8 +7364,9 @@ function manualMovementDirection(forwardInput, strafeInput) {
   return forward.multiplyScalar(forwardInput).addScaledVector(right, strafeInput);
 }
 stageEntrances.addEventListener("click", event => {
-  const hall = exhibitionHalls.find(hall => hall.id === event.target.dataset.stage);
+  const hall = exhibitionHalls.find(hall => hall.id === event.target.closest("[data-stage]")?.dataset.stage);
   if (!hall || !has3D) return;
+  finishEntranceGreeting();
   if (outsideMode) toggleArchitectureView();
   if (tour.active) stopTour();
   tourAudio.pause();
@@ -6628,8 +7375,14 @@ stageEntrances.addEventListener("click", event => {
   pitch = 0;
   camera.rotation.set(pitch, yaw, 0, "YXZ");
   if (manualGuideMode && guide) {
+    manualGuidePath = [];
+    manualGuidePathIndex = 0;
+    manualGuideTalk = null;
     guide.root.visible = true;
-    guide.root.position.set(hall.x + .85, 0, -.95);
+    if (entranceGreeting) {
+      const direction = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+      guide.root.position.copy(camera.position).addScaledVector(direction, 2.45).setY(0);
+    } else guide.root.position.set(hall.x + .85, 0, -.95);
     guide.root.rotation.y = Math.atan2(camera.position.x - guide.root.position.x,
       camera.position.z - guide.root.position.z);
     guideTitle.textContent = "数字讲解员";
@@ -6672,8 +7425,11 @@ function animateGallery() {
     return;
   }
   updatePictureLights();
-  if (tour.active) animateGuide(Math.min(elapsed, .25));
-  else if (!modalOpen && !worksDialog.open && !editDialog.open) {
+  if (welcomeElapsed !== null) {
+    if (!tourAudio.paused) welcomeElapsed += dt;
+    animateGuideModel(dt, 0);
+  } else if (tour.active) animateGuide(Math.min(elapsed, .25));
+  else if (!modalOpen && !worksDialog.open && !editDialog.open && !helpDialog.open) {
     let manualStep = 0;
     yaw += ((look.left ? 1 : 0) - (look.right ? 1 : 0)) * dt * 1.8;
     pitch = THREE.MathUtils.clamp(pitch + ((look.up ? 1 : 0) - (look.down ? 1 : 0)) * dt * 1.8, -1.2, 1.2);
@@ -6681,6 +7437,7 @@ function animateGallery() {
     const forward = Number(move.forward) - Number(move.back) + joystickVec.y;
     const strafe = Number(move.right) - Number(move.left) + joystickVec.x;
     if (forward || strafe) {
+      finishEntranceGreeting();
       const direction = manualMovementDirection(forward, strafe).normalize();
       if (manualGuideMode && guide?.root.visible) {
         const guideNext = guide.root.position.clone().addScaledVector(direction, dt * 2.4);
@@ -6701,19 +7458,34 @@ function animateGallery() {
     }
   }
   const segment = findSegment(camera.position.x, camera.position.z) || lastKnownSegment;
-  stageEntrances.hidden = !groupedExhibition || tour.active || segment !== stageLobby;
-  if (segment && roomLabel.textContent !== segment.label) roomLabel.textContent = segment.label;
+  stageEntrances.hidden = !groupedExhibition || tour.active || (!classicalTemplate && segment !== stageLobby);
+  if (segment && roomLabel.textContent !== segment.label) {
+    roomLabel.textContent = segment.label;
+    for (const button of stageButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.stage === segment.id));
+    }
+  }
+  updateMarbleReflections();
   renderer.render(scene, camera);
 }
 
 Promise.all([window.artworksLoadPromise, guideReady]).then(([stations]) => {
-  if (!has3D) { get("renderError").hidden = false; exteriorButton.disabled = true; return; }
+  if (!has3D) {
+    const status = get("renderError");
+    status.textContent = `浏览器未能启动 WebGL 3D 图形。${rendererInitializationError}`;
+    status.hidden = false;
+    exteriorButton.disabled = true;
+    return;
+  }
   if (stations.length) tour.nodes = tourRoute(stations);
   tourStart.disabled = !tour.nodes.length;
+  if (entranceGreeting && tour.nodes.length) showEntranceGreeting();
   requestAnimationFrame(animateGallery);
 }).catch(error => {
   console.error(error);
-  get("renderError").hidden = false;
+  const status = get("renderError");
+  status.textContent = `3D 展厅场景加载失败：${error?.message || String(error)}`;
+  status.hidden = false;
 });
 window.addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
