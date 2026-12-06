@@ -5,3 +5,9 @@ verify-v5-vr-shot.png
 *.tmp.mp3
 *.tmp.webp
 *.tmp.jpg
+雪光画廊-*.html
+*.cjs
+*.py
+cloudbaserc.json
+.cloudbase-backup/
+

@@ -6367,7 +6367,8 @@ const exhibitionHalls = groupedExhibition ? plannedHalls(galleryCatalog.works) :
 if (classicalTemplate) {
   for (const hall of exhibitionHalls) hall.label = hall.label.replace(/展区$/, "");
 }
-const entryCamera = galleryCatalog.foyerEntryPreview ? new THREE.Vector3(-6, 1.61, 5.5) : new THREE.Vector3(-.50, 1.61, groupedExhibition ? 10 : 10.28);
+const foyerCameraZ = isMobileViewport ? 9.8 : 5.5;
+const entryCamera = galleryCatalog.foyerEntryPreview ? new THREE.Vector3(-6, 1.61, foyerCameraZ) : new THREE.Vector3(-.50, 1.61, groupedExhibition ? 10 : 10.28);
 camera.position.copy(entryCamera);
 camera.rotation.order = "YXZ";
 
