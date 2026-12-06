@@ -7306,10 +7306,14 @@ function classicalEducationFoyerIdentityWall() {
     document.addEventListener("touchend", armPlay, { once: true, passive: true });
     document.addEventListener("pointerdown", armPlay, { once: true });
     try {
-      const byteString = atob(foyerVideoSource.split(",")[1] || "");
-      const bytes = new Uint8Array(byteString.length);
-      for (let i = 0; i < byteString.length; i++) bytes[i] = byteString.charCodeAt(i);
-      video.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+      if (foyerVideoSource.startsWith("data:")) {
+        const byteString = atob(foyerVideoSource.split(",")[1] || "");
+        const bytes = new Uint8Array(byteString.length);
+        for (let i = 0; i < byteString.length; i++) bytes[i] = byteString.charCodeAt(i);
+        video.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+      } else {
+        video.src = foyerVideoSource;
+      }
     } catch (error) {
       video.src = foyerVideoSource;
     }
