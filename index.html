@@ -828,6 +828,37 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
     bottom: calc(4.9rem + env(safe-area-inset-bottom));
   }
 }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 900px) {
+  :root[data-viewer-mode="true"] #toolbar {
+    inset-inline-start: auto;
+    inset-inline-end: max(.55rem, env(safe-area-inset-right));
+    margin-inline: 0;
+  }
+  :root[data-viewer-mode="true"] #menuPanel {
+    right: 0;
+    left: auto;
+    width: min(19rem, calc(100vw - 1rem));
+    max-height: max(8rem, calc(100dvh - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  :root[data-viewer-mode="true"] #guideCaption:not(:has(#welcomePlay:not([hidden]))) {
+    bottom: calc(.45rem + env(safe-area-inset-bottom));
+    width: fit-content;
+    max-width: calc(100vw - 2rem);
+    max-height: 3.35rem;
+    padding: .28rem .55rem;
+  }
+  :root[data-viewer-mode="true"] #guideCaption:not(:has(#welcomePlay:not([hidden]))) strong {
+    font-size: .68rem;
+  }
+  :root[data-viewer-mode="true"] #guideCaption:not(:has(#welcomePlay:not([hidden]))) p {
+    max-width: calc(100vw - 3rem);
+    font-size: .82rem;
+  }
+}
 
 </style>
 <style>
