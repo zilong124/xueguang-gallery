@@ -6236,6 +6236,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
   };
   window.addEventListener("resize", resize);
   async function startCinematicEntrance() {
+    if (typeof window.startFoyerVideo === "function") window.startFoyerVideo();
     if (typeof window.unlockTourAudio === "function") window.unlockTourAudio();
     if (playing || handedOff || complete) return;
     if (reducedMotion.matches) {
@@ -7277,7 +7278,8 @@ function classicalEducationFoyerIdentityWall() {
     video.setAttribute("webkit-playsinline", "");
     video.setAttribute("loop", "");
     video.setAttribute("x5-playsinline", "");
-    video.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.02;pointer-events:none;z-index:-1;";
+    video.setAttribute("autoplay", "");
+    video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:1;pointer-events:none;z-index:1;";
     document.body.appendChild(video);
     const texture = new THREE.VideoTexture(video);
     texture.encoding = THREE.sRGBEncoding;
@@ -7286,7 +7288,15 @@ function classicalEducationFoyerIdentityWall() {
     photo.material.map = texture;
     photo.material.needsUpdate = true;
     let videoReady = false;
-    const tryPlay = () => { const p = video.play(); if (p && typeof p.catch === "function") p.catch(() => {}); };
+    let videoStarted = false;
+    const tryPlay = () => {
+      if (videoStarted) return;
+      const p = video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { videoStarted = true; }).catch(() => {});
+      }
+    };
+    window.startFoyerVideo = tryPlay;
     video.addEventListener("loadeddata", () => { videoReady = true; tryPlay(); }, { once: true });
     video.addEventListener("error", () => {
       if (media.educationFoyer) {
@@ -7302,9 +7312,10 @@ function classicalEducationFoyerIdentityWall() {
       }
     }, { once: true });
     video.addEventListener("canplay", tryPlay, { once: true });
-    const armPlay = () => { if (videoReady) tryPlay(); };
-    document.addEventListener("touchend", armPlay, { once: true, passive: true });
-    document.addEventListener("pointerdown", armPlay, { once: true });
+    const armPlay = () => { if (!videoStarted) tryPlay(); };
+    document.addEventListener("touchend", armPlay, { passive: true });
+    document.addEventListener("pointerdown", armPlay, { passive: true });
+    document.addEventListener("click", armPlay, { passive: true });
     try {
       if (foyerVideoSource.startsWith("data:")) {
         const byteString = atob(foyerVideoSource.split(",")[1] || "");
@@ -8678,25 +8689,57 @@ const tourAudio = new Audio();
 // iOS/微信：在用户手势里用独立音频元素静音解锁，之后 tourAudio 才能自动播放。
 // 用独立元素是为了避免静音播放结束时的 ended 事件误触发 tourAudio 的导览结束逻辑。
 let tourAudioUnlocked = false;
+let pendingGreetingRetry = false;
 function unlockTourAudio() {
-  if (tourAudioUnlocked) return;
-  tourAudioUnlocked = true;
+  if (tourAudioUnlocked) return true;
   const SILENT_WAV = "data:audio/wav;base64,UklGRoYGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNTguMjQuMTAxAGRhdGFABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
   try {
     const unlocker = new Audio();
     unlocker.setAttribute("src", SILENT_WAV);
-    unlocker.muted = true;
-    unlocker.volume = 0;
+    // 关键：iOS 只认「真正出声」的音频会话。WAV 内容本身是静音的，
+    // 所以元素不 muted、音量非 0 也不会听到声音，但能解锁后续自动播放。
+    unlocker.muted = false;
+    unlocker.volume = 0.02;
     unlocker.setAttribute("playsinline", "");
     unlocker.setAttribute("webkit-playsinline", "");
     const attempt = unlocker.play();
     if (attempt && typeof attempt.then === "function") {
-      attempt.catch(() => {});
+      attempt.then(() => {
+        tourAudioUnlocked = true;
+        if (pendingGreetingRetry) {
+          pendingGreetingRetry = false;
+          playEntranceGreeting();
+        }
+      }).catch(() => {
+        tourAudioUnlocked = false; // 失败就留着，下次手势再试
+      });
+    } else {
+      tourAudioUnlocked = true;
+      if (pendingGreetingRetry) {
+        pendingGreetingRetry = false;
+        playEntranceGreeting();
+      }
     }
-    window.setTimeout(() => { try { unlocker.pause(); } catch (_) {} }, 400);
-  } catch (_) {}
+    window.setTimeout(() => { try { unlocker.pause(); } catch (_) {} }, 500);
+  } catch (_) {
+    tourAudioUnlocked = false;
+  }
+  return tourAudioUnlocked;
 }
 window.unlockTourAudio = unlockTourAudio;
+
+// 任意首次用户交互都解锁：包括「直接进入展厅」跳过按钮、点画面等。
+// 失败后不销毁监听，下一次手势会再试。
+function onGestureUnlock(event) {
+  unlockTourAudio();
+  if (pendingGreetingRetry && tourAudioUnlocked
+      && event.target !== welcomePlay) {
+    playEntranceGreeting();
+  }
+}
+for (const gestureEvent of ["touchend", "pointerdown", "mousedown", "click"]) {
+  document.addEventListener(gestureEvent, onGestureUnlock, { passive: true, capture: true });
+}
 const defaultCameraFov = camera.fov;
 const tour = { active: false, paused: false, index: 0, nodes: [], elapsed: 0, distance: 0,
   cameraHeading: new THREE.Vector3(0, 0, -1), wallFocusOffset: new THREE.Vector3() };
@@ -8986,6 +9029,7 @@ for (const event of ["loadedmetadata", "durationchange", "timeupdate", "seeked"]
 }
 
 function playEntranceGreeting() {
+  pendingGreetingRetry = false;
   welcomeElapsed = 0;
   welcomePlay.hidden = true;
   tourStart.disabled = true;
@@ -8996,6 +9040,7 @@ function playEntranceGreeting() {
       return;
     }
     welcomeElapsed = null;
+    pendingGreetingRetry = true; // 下次任意手势解锁成功后自动补播
     manualGuideMode = true;
     welcomePlay.hidden = false;
     tourStart.disabled = false;
