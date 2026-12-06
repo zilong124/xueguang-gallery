@@ -6064,7 +6064,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
     root.setAttribute("aria-hidden", "false");
     camera.position.copy(entryCamera);
     camera.rotation.set(0, .22, 0, "YXZ");
-    camera.lookAt(-.5, 1.45, 7.7);
+    camera.lookAt(galleryCatalog.foyerEntryPreview ? -6 : -.5, 1.45, galleryCatalog.foyerEntryPreview ? 2.35 : 7.7);
     camera.updateMatrixWorld();
     stage.inert = false;
     if (renderer.domElement.parentElement !== stage) stage.appendChild(renderer.domElement);
@@ -6367,7 +6367,7 @@ const exhibitionHalls = groupedExhibition ? plannedHalls(galleryCatalog.works) :
 if (classicalTemplate) {
   for (const hall of exhibitionHalls) hall.label = hall.label.replace(/展区$/, "");
 }
-const entryCamera = new THREE.Vector3(-.50, 1.61, groupedExhibition ? 10 : 10.28);
+const entryCamera = galleryCatalog.foyerEntryPreview ? new THREE.Vector3(-6, 1.61, 5.5) : new THREE.Vector3(-.50, 1.61, groupedExhibition ? 10 : 10.28);
 camera.position.copy(entryCamera);
 camera.rotation.order = "YXZ";
 
@@ -8276,7 +8276,6 @@ function pickArtworkAtNDC(ndc) {
   if (!wall || wall.distance > hits[0].distance - .015) {
     const hit = hits[0];
     const index = hit.object.userData.artworkIndex;
-    if (manualGuideMode && requestGuideNarration(index)) return;
     openModal(index);
   }
 }
@@ -8729,8 +8728,8 @@ function tourRoute(stations) {
   const walk = (x, z) => add(new THREE.Vector3(x, 0, z));
   if (groupedExhibition) {
     const cue = (x, z, key) => add(new THREE.Vector3(x, 0, z), "cue", { key });
-    walk(-.5, 7.7);
-    if (!entranceGreeting) add(new THREE.Vector3(-.5, 0, 7.7), "welcome");
+    walk(galleryCatalog.foyerEntryPreview ? -6 : -.5, galleryCatalog.foyerEntryPreview ? 2.35 : 7.7);
+    if (!entranceGreeting) add(new THREE.Vector3(galleryCatalog.foyerEntryPreview ? -6 : -.5, 0, galleryCatalog.foyerEntryPreview ? 2.35 : 7.7), "welcome");
     const byWork = new Map(stations.map(station => [station.work, station]));
     for (const [index, hall] of exhibitionHalls.entries()) {
       const { x, minX, maxX, minZ, stops } = hall;
