@@ -6,14 +6,17 @@ index-original-single-file.html
 split.cjs
 split_v2.cjs
 split_v3.cjs
+split_v4.cjs
 split_audio.cjs
 verify.cjs
 verify_v2.cjs
 verify_v3.cjs
+verify_v4.cjs
 _blk*.js
 _v3blk*.js
 _v3guide*.js
 verify-shot.png
 verify-v3-shot.png
+verify-v4-shot.png
 package.json
 package-lock.json
