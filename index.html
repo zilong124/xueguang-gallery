@@ -524,8 +524,14 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
 #stageEntrances[hidden] { display: none; }
 #stageEntrances button { white-space: nowrap; }
 :root[data-gallery-template="documentary"] #stageEntrances button { background: #542722; border-color: #ad7b3d; }
-:root[data-gallery-template="classical"] #guideCaption { color: #293d4d; background: #f4f0e8f2; border-color: #c4a869; }
-:root[data-gallery-template="classical"] #guideCaption strong { color: #8c6b2f; }
+:root[data-gallery-template="classical"] #guideCaption {
+  color: #f0ece4;
+  background: rgba(22, 38, 47, .92);
+  border: 1px solid #c4a869;
+  border-radius: 12px;
+  box-shadow: 0 6px 22px rgba(12, 28, 40, .32);
+}
+:root[data-gallery-template="classical"] #guideCaption strong { color: #d8b96a; letter-spacing: .08em; }
 :root[data-gallery-template="classical"] dialog { color: #293d4d; background: var(--paper); }
 :root[data-gallery-template="classical"] dialog::backdrop { background: #172a35a8; }
 :root[data-gallery-template="classical"] .art-button { background: #e7e3d8; border-color: var(--accent); }
@@ -1345,6 +1351,17 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
   justify-content: center;
   margin-top: clamp(1.1rem, 4vh, 2.2rem);
 }
+.entrance-tech-credit {
+  margin: clamp(.5rem, 1.8vh, .95rem) auto 0;
+  text-align: center;
+  color: #e7cf92;
+  font-size: clamp(.68rem, 1.25vw, .86rem);
+  letter-spacing: .08em;
+  text-shadow: 0 2px 10px rgba(4, 16, 26, .85);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.gallery-entrance[data-video-only-entrance="true"][data-phase="cover"] .entrance-tech-credit { opacity: .92; }
 .gallery-entrance[data-video-only-entrance="true"] .entrance-start {
   min-height: 3.55rem;
   padding-inline: clamp(1.2rem, 4vw, 2rem);
@@ -1539,6 +1556,7 @@ window.createImageBitmap = undefined;
           <span class="entrance-play-icon" aria-hidden="true">▶</span> 开始沉浸入场
         </button>
       </div>
+      <p class="entrance-tech-credit">@技术研发：尚志市教师进修学校电教部</p>
     </div>
     <button id="entranceSkip" class="entrance-skip" type="button">直接进入展厅 <span aria-hidden="true">↗</span></button>
     <div class="entrance-progress" aria-hidden="true">
@@ -5668,7 +5686,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.galleryEntranceReworkTimeline = api;
 })(typeof globalThis === "undefined" ? this : globalThis, () => {
-  const VIDEO_DURATION = 5.17;
+  const VIDEO_DURATION = 11.94;
   const VIDEO_ONLY_PORTAL_START = VIDEO_DURATION + .1;
   const VIDEO_ONLY_HANDOFF_START = VIDEO_ONLY_PORTAL_START + 2.6;
   const DOOR_BRIDGE_DURATION = 0.65;
@@ -5795,12 +5813,13 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
   const openingVideo = document.createElement("video");
   openingVideo.id = "entranceOpeningVideo";
   openingVideo.className = "entrance-opening-video";
-  openingVideo.muted = true;
-  openingVideo.defaultMuted = true;
-  openingVideo.volume = 0;
+  // 片头用视频原声：取消静音并设音量
+  openingVideo.muted = false;
+  openingVideo.defaultMuted = false;
+  openingVideo.volume = .85;
   openingVideo.playsInline = true;
   openingVideo.preload = "auto";
-  openingVideo.setAttribute("muted", "");
+  openingVideo.removeAttribute("muted");
   openingVideo.setAttribute("playsinline", "");
   openingVideo.src = openingVideoSource;
   film.insertBefore(openingVideo, film.firstChild);
@@ -6047,6 +6066,10 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
   function updateEntrance(seconds, now) {
     activeTime = seconds;
     activePhase = entrancePhase(seconds, { videoOnly: videoOnlyEntrance });
+    // 视频播完立刻接上展厅背景音乐，不等光环转场结束
+    if (videoOnlyEntrance && seconds >= VIDEO_DURATION && window.__galleryIntroPlaying) {
+      if (window.__finishGalleryIntroMusic) window.__finishGalleryIntroMusic();
+    }
     activeSnowOpacity = snowOpacity(seconds);
     drawSnow(seconds, activeSnowOpacity);
 
@@ -6080,6 +6103,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
 
   function finishHandoff() {
     if (complete) return;
+    if (window.__finishGalleryIntroMusic) window.__finishGalleryIntroMusic();
     complete = true;
     handedOff = false;
     playing = false;
@@ -6097,6 +6121,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
   function beginHandoff(now) {
     if (handedOff) return;
     handedOff = true;
+    if (window.__finishGalleryIntroMusic) window.__finishGalleryIntroMusic();
     playing = false;
     openingVideo.pause();
     drawSnow(activeTime, 0);
@@ -6209,7 +6234,7 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
     document.querySelector(".entrance-subtitle").hidden = true;
     document.querySelector(".entrance-brand").hidden = true;
     document.querySelector(".entrance-progress-time").textContent = "旋转入场";
-    startButton.innerHTML = '<span class="entrance-play-icon" aria-hidden="true">▶</span> 尚志市教师进修学校VR展厅';
+    startButton.innerHTML = '<span class="entrance-play-icon" aria-hidden="true">▶</span> 进入展厅';
     skipButton.textContent = "↗";
     skipButton.setAttribute("aria-label", "跳过片头，进入展厅");
   } else {
@@ -6260,6 +6285,8 @@ function awardWallIndexAtUv(uv, columns, rows, count) {
       startButton.disabled = false;
       return;
     }
+    // 片头开始播放后，只保留视频原声；进入展厅时由 __finishGalleryIntroMusic 切回背景音乐
+    window.__galleryIntroPlaying = true;
     root.dataset.reworkVideo = "active";
     root.dataset.playing = "true";
     resize();
@@ -7257,7 +7284,7 @@ function classicalEducationFoyerIdentityWall() {
   headingContext.textAlign = "center";
   headingContext.fillStyle = "#344956";
   headingContext.font = '700 40px "STSong", "SimSun", serif';
-  headingContext.fillText("尚志市进修学校电教部VR数字展厅", 480, 70);
+  headingContext.fillText("尚志市教师进修学校电教部VR数字展厅", 480, 70);
   const headingTexture = new THREE.CanvasTexture(headingCanvas);
   headingTexture.encoding = THREE.sRGBEncoding;
   winterPlane(5.05, .47, basic(0xffffff, { map: headingTexture, toneMapped: false }),
@@ -8867,11 +8894,8 @@ function tourRoute(stations) {
           walk(x - 4.39, minZ + 1.45);
           walk(x + 4.39, minZ + 1.45);
         }
-        if (stop.work.featured) {
-          add(station.stand, "art", { work: stop.work, station });
-        } else {
-          walk(station.stand.x, station.stand.z);
-        }
+        // 全部作品都停留讲解
+        add(station.stand, "art", { work: stop.work, station });
         const transitionKey = hall.id === "primary" && stop.work.number === 18 ? "primary-mid1"
           : hall.id === "primary" && stop.work.number === 36 ? "primary-mid2"
             : hall.id === "middle" && stop.work.number === 6 ? "middle-mid"
@@ -9293,8 +9317,9 @@ function animateGuide(dt) {
         tour.finishedCue = null;
         tour.hold = 0;
       }
-      const { view } = node.station;
-      root.rotation.y = rotateGuide(root.rotation.y, Math.atan2(view.x - root.position.x, view.z - root.position.z), dt);
+      // 讲解时背靠作品墙、正面朝观众：面朝墙面法线（作品指向讲解员的方向）
+      const outward = node.station.stand.clone().sub(node.station.target).setY(0).normalize();
+      root.rotation.y = rotateGuide(root.rotation.y, Math.atan2(outward.x, outward.z), dt);
       if (tour.narratedNode !== tour.index) {
         tour.narratedNode = tour.index;
         tour.hold = 0;
@@ -9455,17 +9480,35 @@ function updateGuideCamera(node, root, dt, traveled = 0, travelDirection = null)
   const atWork = (node.type === "art" || node.type === "manual-art")
     && Math.hypot(node.position.x - root.position.x, node.position.z - root.position.z) < .24;
   if (automaticView) {
-    const wallDirection = traveled > .001 && !atWork ? nearestWallDirection(root, forward) : new THREE.Vector3();
-    tour.wallFocusOffset.lerp(wallDirection.multiplyScalar(1.15), 1 - Math.exp(-dt * 1.6));
-    desired.addScaledVector(tour.wallFocusOffset, -.55);
-    desired.y = 2.18;
-  }
-  if (atWork) {
-    desired.copy(node.station.view);
-    if (groupedExhibition) {
-      desired.addScaledVector(node.station.view.clone().sub(node.station.target).setY(0).normalize(), 1.24);
-      if (node.type === "manual-art") desired.copy(guidePoint(node.station.view, node.station.stand)).setY(1.62);
+    // 全程统一侧身机位：镜头正对作品墙、讲解员侧身；走路和讲解都不切换镜头。
+    // 侧偏方向用 nearestWallDirection 单位向量（稳定），相机站在走廊内远离墙一侧，可走区避障。
+    const wallDir = nearestWallDirection(root, forward);
+    if (wallDir.lengthSq() > .1) wallDir.normalize(); else wallDir.set(0, 0, -1);
+    const away = wallDir.clone().multiplyScalar(-1);
+    let side = 1.4;
+    for (let s = 1.4; s >= .6; s -= .15) {
+      const probe = root.position.clone().addScaledVector(forward, -1.8).addScaledVector(away, s);
+      if (isWalkable(probe.x, probe.z, .28)) { side = s; break; }
     }
+    desired.copy(root.position)
+      .addScaledVector(forward, -1.8)
+      .addScaledVector(away, side);
+    desired.y = 1.4;
+  }
+  if (groupedExhibition && atWork && node.type === "art") {
+    // 讲解机位：沿墙面法线站到讲解员前方，正对作品墙拍，作品在讲解员身后
+    const outward = node.station.stand.clone().sub(node.station.target).setY(0).normalize();
+    let dist = 2.9;
+    desired.copy(root.position).addScaledVector(outward, dist);
+    desired.y = 1.5;
+    while (dist > 1.4 && !isWalkable(desired.x, desired.z, .28)) {
+      dist -= .2;
+      desired.copy(root.position).addScaledVector(outward, dist);
+      desired.y = 1.5;
+    }
+  } else if (atWork && node.type === "manual-art" && groupedExhibition) {
+    // 手动点作品看详情时保留原观画机位
+    desired.copy(guidePoint(node.station.view, node.station.stand)).setY(1.62);
   } else if (node.type === "exit" && root.position.distanceTo(node.position) < 1.3) {
     desired.z = Math.max(desired.z, entry.minZ + .60);
     desired.x = THREE.MathUtils.clamp(desired.x, entry.minX + .60, entry.maxX - .60);
@@ -9476,18 +9519,23 @@ function updateGuideCamera(node, root, dt, traveled = 0, travelDirection = null)
   camera.position.copy(candidate);
   const focus = root.position.clone();
   focus.y = automaticView ? 1.35 : guide.robot ? 1.03 : 1.25;
-  if (automaticView && !atWork) {
-    focus.addScaledVector(forward, 2.1);
-    focus.add(tour.wallFocusOffset);
+  if (automaticView) {
+    // 全程统一焦点：对准讲解员全身中心，讲解员侧身入画为主，作品墙作背景
+    focus.y = 1.15;
+    focus.addScaledVector(forward, .15);
   }
   if (node.type === "manual") focus.y += THREE.MathUtils.clamp(pitch, -.6, .6) * .75;
-  if (atWork) {
+  if (groupedExhibition && atWork && node.type === "art") {
+    // 讲解焦点对准讲解员全身中心
+    focus.copy(root.position);
+    focus.y = 1.05;
+  }
+  if (atWork && node.type === "manual-art" && groupedExhibition) {
+    // 仅手动点作品保留原观画焦点
     focus.copy(node.station.target).addScaledVector(node.station.tangent, guide.robot ? -.62 : -.28);
-    if (groupedExhibition) {
-      focus.x = THREE.MathUtils.lerp(focus.x, root.position.x, .22);
-      focus.y = 1.05;
-      if (node.type === "manual-art") focus.lerp(root.position.clone().setY(1.05), .28);
-    } else focus.y += guide.robot ? .08 : .17;
+    focus.x = THREE.MathUtils.lerp(focus.x, root.position.x, .22);
+    focus.y = 1.05;
+    focus.lerp(root.position.clone().setY(1.05), .28);
   }
   camera.lookAt(focus);
 }
@@ -9545,30 +9593,43 @@ const workVideo = get("workVideo");
 const musicToggle = get("musicToggle");
 const backgroundMusic = new Audio();
 backgroundMusic.loop = true;
-backgroundMusic.volume = .24;
+backgroundMusic.volume = .36;
 if (galleryCatalog.backgroundMusic) {
   backgroundMusic.src = galleryCatalog.backgroundMusic;
   musicToggle.hidden = true;
 }
 function updateMusic() {
   const speaking = [tourAudio, workAudio, workVideo].some(media => !media.paused && !media.ended);
-  backgroundMusic.volume = speaking ? .07 : .24;
+  backgroundMusic.volume = speaking ? .10 : .36;
 }
 for (const media of [tourAudio, workAudio, workVideo]) {
   for (const event of ["play", "pause", "ended", "emptied", "error"]) media.addEventListener(event, updateMusic);
 }
 function startMusic() {
+  // 片头播放期间不启动背景音乐（片头用视频原声）
+  if (window.__galleryIntroPlaying) return;
   if (backgroundMusic.getAttribute("src") && backgroundMusic.paused) {
     backgroundMusic.play().catch(() => {});
   }
 }
+// 片头结束时调用：静音视频原声、启动背景音乐
+window.__finishGalleryIntroMusic = function () {
+  window.__galleryIntroPlaying = false;
+  const v = document.getElementById("entranceOpeningVideo");
+  if (v) { v.muted = true; v.volume = 0; v.pause(); }
+  if (backgroundMusic.getAttribute("src") && backgroundMusic.paused) {
+    backgroundMusic.play().catch(() => {});
+  }
+};
 for (const event of ["play", "pause"]) backgroundMusic.addEventListener(event, () => {
   const playing = !backgroundMusic.paused;
   musicToggle.setAttribute("aria-pressed", String(playing));
   if (!classicalTemplate) musicToggle.textContent = playing ? "音乐：开" : "音乐：关";
 });
 document.addEventListener("click", event => {
-  if (!musicToggle.contains(event.target)) startMusic();
+  // 点「进入展厅」时会播放片头原声，这一刻不启动背景音乐
+  const onStartButton = event.target && event.target.closest && event.target.closest("#entranceStart");
+  if (!musicToggle.contains(event.target) && !onStartButton) startMusic();
 }, { once: true, capture: true });
 musicToggle.onclick = () => {
   if (backgroundMusic.paused) startMusic();
