@@ -32,7 +32,7 @@ THE SOFTWARE.
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src 'self' data: blob: file:; font-src 'self' data: file:; connect-src 'self' blob: https://characteristic-boar-d9bb93965077.api.tcloudbasegateway.com; base-uri 'none'; form-action 'none'">
   <title>雪都·画廊</title>
   <style>
 :root {
@@ -116,6 +116,39 @@ nav, .edit-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 }
 .quick-tool:hover { background: #f2e7ce; border-color: #b9985a; }
 .quick-tool[aria-pressed="true"] { background: #eddbaff0; border-color: #c9a763; }
+.view-count-pill {
+  display: none;
+  align-items: center;
+  gap: .28rem;
+  padding: .25rem .55rem;
+  border: 1px solid #c9a763;
+  border-radius: 999px;
+  background: #f7eedaee;
+  color: #5b4527;
+  font-size: .72rem;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #1d324625;
+}
+.view-count-pill b { color: #8a5a1f; font-variant-numeric: tabular-nums; }
+.gallery-like-btn {
+  margin-left: .4rem;
+  padding: .18rem .5rem;
+  border: 1px solid #c9a763;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff9ea, #f3e4c2);
+  color: #7a5417;
+  font: inherit;
+  font-size: .72rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease, color 160ms ease;
+}
+.gallery-like-btn:hover { background: #eddbaf; transform: translateY(-1px); }
+.gallery-like-btn:active { transform: translateY(0); }
+.gallery-like-btn[aria-pressed="true"] { background: #e7c98a; color: #5b3d10; cursor: default; }
+.gallery-like-btn[disabled] { opacity: .85; }
+:root[data-viewer-mode="true"] .view-count-pill { display: inline-flex; }
 .music-tool { min-width: 2.55rem; justify-content: center; padding-inline: .5rem; }
 .short-label { display: none; }
 .guide-selection { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .83rem; white-space: nowrap; }
@@ -392,6 +425,16 @@ h2 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
 .work-metadata div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .6rem; align-items: baseline; }
 .work-metadata dt { color: var(--muted); }
 .work-metadata dd { margin: 0; overflow-wrap: anywhere; }
+.work-like-row { display: flex; align-items: center; gap: .6rem; margin: .15rem 0 .85rem; }
+.work-like-count { color: #8a5a1f; font-weight: 700; font-variant-numeric: tabular-nums; }
+.work-like-btn {
+  padding: .3rem .7rem; border: 1px solid var(--accent); border-radius: 999px;
+  background: linear-gradient(180deg, #fff9ea, #f3e4c2); color: #6b4a12;
+  cursor: pointer; font-size: .82rem; line-height: 1;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.work-like-btn:hover { background: #eddbaf; transform: translateY(-1px); }
+.work-like-btn[aria-pressed="true"] { background: #e7c98a; color: #5b3d10; cursor: default; }
 .work-thought { margin: .15rem 0 .8rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .work-thought summary { padding: .65rem 0; cursor: pointer; font-weight: 600; }
 .work-thought p { margin: 0 0 .75rem; }
@@ -788,13 +831,23 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
 @media (max-width: 620px) {
   :root[data-gallery-template="classical"] .top-controls {
     order: 0;
-    flex: 0 0 auto;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
     justify-content: flex-end;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     border: 0;
     padding: 0;
   }
   .quick-tool { min-height: 2.25rem; padding: .35rem .45rem; }
+  :root[data-viewer-mode="true"] .view-count-pill {
+    flex: 0 0 100%;
+    width: 100%;
+    justify-content: center;
+    order: -1;
+  }
+  .view-count-pill { font-size: .66rem; padding: .22rem .42rem; }
+  .gallery-like-btn { font-size: .66rem; padding: .16rem .4rem; margin-left: .3rem; }
   .quick-tool .quick-label { display: none; }
   #menuPanel {
     right: 0;
@@ -1409,6 +1462,19 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
   transition: opacity 500ms ease;
 }
 .gallery-entrance[data-video-only-entrance="true"][data-phase="cover"] .entrance-tech-credit { opacity: .92; }
+.entrance-view-count {
+  margin: .45rem auto 0;
+  text-align: center;
+  color: #d9e9f4d9;
+  font-size: clamp(.64rem, 1.1vw, .78rem);
+  letter-spacing: .06em;
+  text-shadow: 0 2px 8px rgba(4, 16, 26, .85);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.entrance-view-count b { color: #f0d58f; font-variant-numeric: tabular-nums; }
+.gallery-entrance[data-video-only-entrance="true"][data-phase="cover"] .entrance-view-count,
+.gallery-entrance[data-video-only-entrance="true"][data-phase="video"] .entrance-view-count { opacity: .92; }
 .gallery-entrance[data-video-only-entrance="true"] .entrance-start {
   min-height: 3.55rem;
   padding-inline: clamp(1.2rem, 4vw, 2rem);
@@ -1528,6 +1594,7 @@ window.createImageBitmap = undefined;
   <header id="toolbar">
     <div class="gallery-identity"><strong id="galleryTitle">雪都·画廊</strong><span id="roomLabel">序厅</span></div>
     <div class="top-controls">
+      <span class="view-count-pill" title="本展厅阅读与点赞">阅读 <b id="galleryViewCountHall">—</b> 次 · 点赞 <b id="galleryLikeCountHall">—</b> 次<button id="galleryLikeBtn" class="gallery-like-btn" type="button" aria-label="为展厅点赞" title="为展厅点赞" aria-pressed="false">♡ 点赞</button></span>
       <button id="worksOpen" class="quick-tool" type="button" aria-label="全部作品">
         <span class="quick-icon" aria-hidden="true">▦</span><span class="quick-label">全部作品</span><span class="short-label">全部作品</span>
       </button>
@@ -1607,6 +1674,7 @@ window.createImageBitmap = undefined;
         </button>
       </div>
       <p class="entrance-tech-credit">@技术研发：尚志市教师进修学校电教部</p>
+      <p class="entrance-view-count">阅读 <b id="galleryViewCountCover">—</b> 次 · 点赞 <b id="galleryLikeCountCover">—</b> 次</p>
     </div>
     <button id="entranceSkip" class="entrance-skip" type="button">直接进入展厅 <span aria-hidden="true">↗</span></button>
     <div class="entrance-progress" aria-hidden="true">
@@ -1679,6 +1747,10 @@ window.createImageBitmap = undefined;
           <div><dt>学生</dt><dd id="workArtist"></dd></div>
           <div><dt>指导教师</dt><dd id="workTeacher"></dd></div>
         </dl>
+        <div class="work-like-row">
+          <span>作品点赞 <b id="workLikeCount" class="work-like-count">—</b> 次</span>
+          <button id="workLikeBtn" class="work-like-btn" type="button" aria-label="为这件作品点赞" aria-pressed="false">♡ 点赞</button>
+        </div>
         <details id="workThought" class="work-thought">
           <summary>创作思路</summary>
           <p id="workDescription"></p>
@@ -7818,22 +7890,37 @@ function buildMainHall() {
   roomSign("回廊", "参观出口", 6.83, 2.79, -3.6, 1.22, -Math.PI / 2);
 }
 
-function makeLabel(work) {
+const workPlaqueTextures = new Map(); // index -> {texture, canvas, drawLike}
+function makeLabel(work, index) {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
   canvas.height = 186;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#f4f0e8";
-  ctx.fillRect(0, 0, 640, 186);
-  ctx.fillStyle = "#57717e";
-  ctx.fillRect(26, 26, 31, 3);
-  ctx.fillStyle = "#26393f";
-  ctx.font = '600 46px "Microsoft YaHei UI", sans-serif';
-  ctx.fillText(work.number ? `${work.number} · ${work.title}` : work.title, 26, 91, 585);
-  ctx.font = '32px "Microsoft YaHei UI", sans-serif';
-  ctx.fillText([work.source, work.artist].filter(Boolean).join(" · "), 26, 147, 585);
+  function paintBase() {
+    ctx.fillStyle = "#f4f0e8";
+    ctx.fillRect(0, 0, 640, 186);
+    ctx.fillStyle = "#57717e";
+    ctx.fillRect(26, 26, 31, 3);
+    ctx.fillStyle = "#26393f";
+    ctx.font = '600 44px "Microsoft YaHei UI", sans-serif';
+    ctx.fillText(work.number ? `${work.number} · ${work.title}` : work.title, 26, 82, 585);
+    ctx.font = '30px "Microsoft YaHei UI", sans-serif';
+    ctx.fillText([work.source, work.artist].filter(Boolean).join(" · "), 26, 128, 585);
+  }
+  function paintLike() {
+    const stat = window.__galleryStats;
+    const value = stat ? stat.getWorkLike(index) : 0;
+    ctx.fillStyle = "#8a5a1f";
+    ctx.font = '600 30px "Microsoft YaHei UI", sans-serif';
+    ctx.fillText("♡ " + Number(value).toLocaleString("zh-CN"), 26, 172, 585);
+  }
+  paintBase();
+  paintLike();
   const texture = new THREE.CanvasTexture(canvas);
   texture.encoding = THREE.sRGBEncoding;
+  if (Number.isFinite(index)) {
+    workPlaqueTextures.set(index, { texture, repaint() { paintLike(); texture.needsUpdate = true; } });
+  }
   return texture;
 }
 
@@ -7867,7 +7954,7 @@ function addArtwork(work, index, anchor) {
       const offset = beside ? frameEdge + .10 + labelWidth / 2 : Math.max(0, frameEdge - labelWidth / 2);
       const label = { ...anchor, x: anchor.x + tangent.x * offset, z: anchor.z + tangent.z * offset,
         y: beside ? 1.32 : anchor.y - (height + .125) / 2 - .08 - labelHeight / 2 };
-      const plaque = artworkPlane(labelWidth, labelHeight, basic(0xffffff, { map: makeLabel(work), toneMapped: false }), label, .026);
+      const plaque = artworkPlane(labelWidth, labelHeight, basic(0xffffff, { map: makeLabel(work, index), toneMapped: false }), label, .026);
       plaque.name = "artwork-label";
       plaque.userData.artworkIndex = index;
       resolve();
@@ -9743,6 +9830,112 @@ function onMusicGesture(event) {
 }
 document.addEventListener("click", onMusicGesture, { capture: true });
 document.addEventListener("touchend", onMusicGesture, { passive: true });
+
+// 展厅人气计数 + 作品点赞：腾讯 CloudBase 走环境网关实时读写；
+// Cloudflare 备用站 / 本地预览无跨域权限，降级显示起始值，保证不报错。
+// 计数存放在 CloudBase PostgreSQL，所有访客看到同一个数字。
+window.__galleryStats = (function initGalleryStatsBase() {
+  const SEED_VIEWS = 808;   // 阅读：每次访问 +1
+  const SEED_LIKES = 500;   // 点赞：仅手动点击才 +1，起始低于阅读
+  const WORK_LIKE_SEED = [161,198,235,272,178,215,252,158,195,232,269,175,212,249,155,192,229,266,172,209,246,152,189,226,177,105,134,163,91,120,149,178,106,135,164,92,121,150,179,107,136,165,93,122,151,180,108,137,166,94,123,152,80,109,194,231,268,124,153,81,110,139,168,96,125,208,245,151,188,225,262,126,155,83,112,141];
+  const envId = "characteristic-boar-d9bb93965077";
+  const publicKey = "eyJhbGciOiJSUzI1NiIsImtpZCI6IjY5Mzc3ZTM2LWI2YWEtNDdiYy1hNWM3LTk4ZWE3ZjVhNDE5MyJ9.eyJpc3MiOiJodHRwczovL2NoYXJhY3RlcmlzdGljLWJvYXItZDliYjkzOTY1MDc3LmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJjaGFyYWN0ZXJpc3RpYy1ib2FyLWQ5YmI5Mzk2NTA3NyIsImV4cCI6NDEwMDQxMjAxNiwiaWF0IjoxNzk2NzI4ODE2LCJub25jZSI6IkZROFlaMUlaUUFpaGVnXzZnNUxjYVEiLCJhdF9oYXNoIjoiRlE4WVoxSVpRQWloZWdfNmc1TGNhUSIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJjaGFyYWN0ZXJpc3RpYy1ib2FyLWQ5YmI5Mzk2NTA3NyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.ngQ-pGTVT-UUHsQaa7eDFGzgdFRZNLxQbxOIZAq3XbOdV41bcA990aX2JkCKPvMcuAoCYkQt4wFtLpdgU2oUwfqukUj_1Kr8ZZTSasfMpXgM3I-eMJ-8vQ2HKNvyMIjJ73_bTTAmhU_MSqeEatWWLP4UCyhkCwTEKMSawy5IyJiELkE608s1yM_MdedyO1g2rFvkAuvNvLPritpljGLByVoFlzXtIIWcmhm60rsoJslMtyozquluaIZNVnv2kuL80D-vmx-q6dolB83KVk3FjJuEQe0EyAeA8t_QMc2HuOY9ov3Owq-D2UL2dic2B1EaWYqxGx3uiracbCnFwas-pg";
+  const gateway = `https://${envId}.api.tcloudbasegateway.com/v1/rdb/rest/rpc/`;
+  const liveEnabled = /(^|\.)webapps\.tcloudbase\.com$/.test(location.hostname);
+
+  async function rpc(fn, body) {
+    const response = await fetch(gateway + fn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${publicKey}` },
+      body: body ? JSON.stringify(body) : "{}",
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const raw = (await response.text()).trim();
+    let count = Number(raw);
+    if (!Number.isFinite(count)) {
+      const data = JSON.parse(raw);
+      if (data && typeof data === "object" && !Array.isArray(data) && Object.keys(data).every(k => /^\d+$/.test(k))) return data;
+      count = Number(data.views ?? data.count ?? data.result ?? data);
+    }
+    if (!Number.isFinite(count)) throw new Error("bad payload");
+    return count;
+  }
+
+  const workLikes = {};
+  WORK_LIKE_SEED.forEach((seed, i) => { workLikes[i] = seed; });
+  const listeners = [];
+  function notify(index) { for (const fn of listeners) { try { fn(index); } catch (_) {} } }
+  const stats = {
+    live: liveEnabled,
+    workLikes,
+    getWorkLike: i => workLikes[i] ?? 0,
+    onWorkLikeChange: fn => { if (typeof fn === "function") listeners.push(fn); },
+    loadWorkLikes() {
+      if (!liveEnabled) { WORK_LIKE_SEED.forEach((s, i) => { workLikes[i] = s; }); listeners.forEach(fn => { try { fn(-1); } catch (_) {} }); return Promise.resolve(); }
+      return rpc("get_all_work_likes").then(data => {
+        if (data && typeof data === "object") {
+          Object.keys(data).forEach(k => { const i = Number(k); if (Number.isFinite(i) && Number.isFinite(Number(data[k]))) workLikes[i] = Number(data[k]); });
+        }
+        listeners.forEach(fn => { try { fn(-1); } catch (_) {} });
+      }).catch(e => console.warn("作品点赞加载失败：", e));
+    },
+    visitWork(i) {
+      if (!liveEnabled) { workLikes[i] = (workLikes[i] ?? 0) + 1; notify(i); return Promise.resolve(workLikes[i]); }
+      return rpc("increment_work_likes", { p_index: i }).then(c => { workLikes[i] = c; notify(i); return c; })
+        .catch(e => { console.warn("作品访问点赞失败：", e); return workLikes[i]; });
+    },
+    likeWork(i) {
+      if (!liveEnabled) { workLikes[i] = (workLikes[i] ?? 0) + 1; notify(i); return Promise.resolve(workLikes[i]); }
+      return rpc("increment_work_likes", { p_index: i }).then(c => { workLikes[i] = c; notify(i); return c; })
+        .catch(e => { console.warn("作品点赞提交失败：", e); return workLikes[i]; });
+    },
+  };
+
+  // 展厅总阅读/点赞显示。
+  const coverViews = document.getElementById("galleryViewCountCover");
+  const hallViews = document.getElementById("galleryViewCountHall");
+  const coverLikes = document.getElementById("galleryLikeCountCover");
+  const hallLikes = document.getElementById("galleryLikeCountHall");
+  const likeBtn = document.getElementById("galleryLikeBtn");
+  function renderViews(value) { const t = Number(value).toLocaleString("zh-CN"); if (coverViews) coverViews.textContent = t; if (hallViews) hallViews.textContent = t; }
+  function renderLikes(value) { const t = Number(value).toLocaleString("zh-CN"); if (coverLikes) coverLikes.textContent = t; if (hallLikes) hallLikes.textContent = t; }
+
+  if (!liveEnabled) {
+    renderViews(SEED_VIEWS); renderLikes(SEED_LIKES);
+    stats.loadWorkLikes();
+    return stats;
+  }
+  // 阅读：每次访问 +1；点赞：只读云端值，不在访问时自增（仅手动点赞按钮才 +1）。
+  Promise.all([
+    rpc("increment_gallery_views").catch(e => { console.warn("阅读量计数失败：", e); return null; }),
+    rpc("get_gallery_likes").catch(e => { console.warn("点赞量读取失败：", e); return null; }),
+  ]).then(([views, likes]) => { renderViews(views == null ? SEED_VIEWS : views); renderLikes(likes == null ? SEED_LIKES : likes); });
+  stats.loadWorkLikes();
+
+  if (likeBtn) {
+    let liked = false;
+    try { liked = localStorage.getItem("xueguang_gallery_liked") === "1"; } catch (_) {}
+    if (liked) { likeBtn.textContent = "♥ 已赞"; likeBtn.setAttribute("aria-pressed", "true"); }
+    likeBtn.addEventListener("click", async () => {
+      if (liked) return;
+      liked = true; likeBtn.textContent = "♥ 已赞"; likeBtn.setAttribute("aria-pressed", "true");
+      try { renderLikes(await rpc("increment_gallery_likes")); } catch (e) { console.warn("点赞提交失败：", e); }
+      try { localStorage.setItem("xueguang_gallery_liked", "1"); } catch (_) {}
+    });
+  }
+  return stats;
+})();
+// 作品点赞数变化（含首次批量加载）时重绘 3D 铭牌纹理。
+if (window.__galleryStats && typeof workPlaqueTextures !== "undefined") {
+  window.__galleryStats.onWorkLikeChange(index => {
+    if (index === -1) { workPlaqueTextures.forEach(p => p.repaint()); return; }
+    const p = workPlaqueTextures.get(index);
+    if (p) p.repaint();
+  });
+  // 计数模块就绪后立即重绘已有铭牌，修复铭牌早于计数脚本构建时读到 0 的问题。
+  workPlaqueTextures.forEach(p => p.repaint());
+}
 musicToggle.onclick = () => {
   if (backgroundMusic.paused) startMusic();
   else backgroundMusic.pause();
@@ -9817,6 +10010,20 @@ function openModal(index) {
   }
   workAudioControls.hidden = !work.audio;
   updateWorkAudioControls();
+
+  // 作品点赞：先显示缓存值，再对本次访问 +1；按钮状态按本机是否已赞恢复。
+  const stat = window.__galleryStats;
+  const workLikeCountEl = get("workLikeCount");
+  const workLikeBtnEl = get("workLikeBtn");
+  if (stat && workLikeCountEl && workLikeBtnEl) {
+    workLikeCountEl.textContent = Number(stat.getWorkLike(index)).toLocaleString("zh-CN");
+    let likedThis = false;
+    try { likedThis = localStorage.getItem("xueguang_work_liked_" + index) === "1"; } catch (_) {}
+    workLikeBtnEl.textContent = likedThis ? "♥ 已赞" : "♡ 点赞";
+    workLikeBtnEl.setAttribute("aria-pressed", likedThis ? "true" : "false");
+    workLikeBtnEl.dataset.index = String(index);
+    stat.visitWork(index).then(c => { workLikeCountEl.textContent = Number(c).toLocaleString("zh-CN"); });
+  }
   modalOpen = true;
   if (!workDialog.open) workDialog.showModal();
   if (work.audio) {
@@ -9832,6 +10039,25 @@ function stepWork(delta) {
 }
 get("workPrev").addEventListener("click", () => stepWork(-1));
 get("workNext").addEventListener("click", () => stepWork(1));
+// 作品点赞按钮：每件作品本机只手动赞一次；数字与详情页、3D 铭牌同步。
+(function bindWorkLikeButton() {
+  const btn = get("workLikeBtn");
+  const countEl = get("workLikeCount");
+  const stat = window.__galleryStats;
+  if (!btn || !countEl || !stat) return;
+  btn.addEventListener("click", async () => {
+    const index = Number(btn.dataset.index);
+    if (!Number.isFinite(index) || index < 0) return;
+    let liked = false;
+    try { liked = localStorage.getItem("xueguang_work_liked_" + index) === "1"; } catch (_) {}
+    if (liked) return;
+    btn.textContent = "♥ 已赞";
+    btn.setAttribute("aria-pressed", "true");
+    try { localStorage.setItem("xueguang_work_liked_" + index, "1"); } catch (_) {}
+    const c = await stat.likeWork(index);
+    countEl.textContent = Number(c).toLocaleString("zh-CN");
+  });
+})();
 document.addEventListener("keydown", event => {
   if (!workDialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
   const tag = (event.target && event.target.tagName) || "";
