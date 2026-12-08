@@ -117,6 +117,7 @@ nav, .edit-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .quick-tool:hover { background: #f2e7ce; border-color: #b9985a; }
 .quick-tool[aria-pressed="true"] { background: #eddbaff0; border-color: #c9a763; }
 .music-tool { min-width: 2.55rem; justify-content: center; padding-inline: .5rem; }
+.short-label { display: none; }
 .guide-selection { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .83rem; white-space: nowrap; }
 .guide-selection select { width: auto; color: #eef5f7; padding: .35rem .5rem; }
 .guide-switch-status:empty { display: none; }
@@ -799,6 +800,20 @@ input, select, textarea { width: 100%; background: var(--ink); color: inherit; b
     right: 0;
     width: min(18rem, calc(100vw - .75rem));
   }
+}
+@media (max-width: 620px) {
+  .quick-tool .quick-label,
+  #worksOpen .quick-icon,
+  #tourManualToggle .quick-icon,
+  #musicToggle .short-label,
+  #menuToggle .short-label { display: none !important; }
+  #worksOpen .short-label,
+  #tourManualToggle .short-label,
+  #musicToggle .quick-icon { display: inline !important; }
+  #worksOpen,
+  #tourManualToggle { min-width: 4.7rem; justify-content: center; padding-inline: .3rem; }
+  #musicToggle,
+  #menuToggle { min-width: 2.55rem; justify-content: center; padding-inline: .35rem; }
 }
 @media (max-width: 720px) {
   .entrance-photo { object-position: center; }
@@ -1513,18 +1528,18 @@ window.createImageBitmap = undefined;
   <header id="toolbar">
     <div class="gallery-identity"><strong id="galleryTitle">雪都·画廊</strong><span id="roomLabel">序厅</span></div>
     <div class="top-controls">
-      <button id="worksOpen" class="quick-tool" type="button" aria-label="作品展示">
-        <span class="quick-icon" aria-hidden="true">▦</span><span class="quick-label">作品展示</span>
+      <button id="worksOpen" class="quick-tool" type="button" aria-label="全部作品">
+        <span class="quick-icon" aria-hidden="true">▦</span><span class="quick-label">全部作品</span><span class="short-label">全部作品</span>
       </button>
       <button id="tourManualToggle" class="quick-tool" type="button" aria-label="手动导览" aria-pressed="false">
-        <span class="quick-icon" aria-hidden="true">手</span><span class="quick-label">手动导览</span>
+        <span class="quick-icon" aria-hidden="true">手</span><span class="quick-label">手动导览</span><span class="short-label">手动导览</span>
       </button>
       <button id="musicToggle" class="quick-tool music-tool" type="button" aria-label="音乐" aria-pressed="false" title="音乐">
-        <span class="quick-icon" aria-hidden="true">♫</span>
+        <span class="quick-icon" aria-hidden="true">♫</span><span class="short-label">音乐</span>
       </button>
       <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false"
         aria-controls="menuPanel" aria-label="打开菜单">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="short-label">菜单</span>
       </button>
       <div id="menuPanel" class="menu-panel" hidden>
         <nav id="stageEntrances" class="menu-section stage-menu" aria-label="学段入口" hidden>
@@ -8828,6 +8843,8 @@ function setManualGuidePressed(on) {
   tourManualToggle.setAttribute("aria-label", label);
   const text = tourManualToggle.querySelector(".quick-label");
   if (text) text.textContent = label;
+  const short = tourManualToggle.querySelector(".short-label");
+  if (short) short.textContent = manual ? "自动导览" : "手动导览";
   const icon = tourManualToggle.querySelector(".quick-icon");
   if (icon) icon.textContent = manual ? "自" : "手";
 }
